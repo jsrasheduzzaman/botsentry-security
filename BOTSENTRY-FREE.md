@@ -1,0 +1,1155 @@
+# BotSentry Security --- Free Edition
+
+## Product, UX, Feature and WordPress Engineering Specification
+
+**Document type:** Developer handoff / product specification\
+**Product:** BotSentry Security (working brand; complete trademark and
+directory-slug checks before release)\
+**Edition:** Free\
+**WordPress.org plugin slug:** `botsentry-security`\
+**Plugin directory:** `botsentry-security/`\
+**Main plugin file:** `botsentry-security.php`\
+**Text domain:** `botsentry-security`\
+**Status:** Initial implementation specification
+
+------------------------------------------------------------------------
+
+## 1. Product goal
+
+Build a WordPress security plugin that helps a non-technical site owner
+understand suspicious bot traffic and apply safe protection without
+needing to understand firewall terminology.
+
+**Core promise:** See what is happening, understand why it matters, and
+choose a safe action.
+
+BotSentry Free should be useful on its own. It must not deliberately
+leave basic protection ineffective merely to force an upgrade.
+
+### Primary users
+
+-   Bloggers and content publishers.
+-   Small business and brochure websites.
+-   WooCommerce site owners (with conservative compatibility defaults).
+-   WordPress beginners who need clear explanations.
+-   Developers who need readable logs and predictable hooks.
+
+### Product scope
+
+BotSentry Security Free is a useful, feature-rich standalone plugin. It
+includes the complete basic crawler-policy experience, baseline request
+protection and a non-destructive manual malware scan.
+
+**All AI Crawler Rules and Search Engine Rules are Free features.** They
+must not be locked, reduced to previews, or withheld for Pro.
+
+Free includes:
+
+-   Full AI Crawler Rules with provider-level Allow / Monitor / Block
+    controls.
+-   Full Search Engine Rules for core and regional search engines,
+    social preview crawlers, SEO tools and monitoring crawlers.
+-   Trusted crawler verification and SEO-safe defaults.
+-   Custom User-Agent rules and bulk actions.
+-   `robots.txt` policy integration, plus active request blocking where
+    supported.
+-   Basic application-layer firewall and brute-force protection.
+-   Free TOTP two-factor authentication (2FA), custom login URL, login honeypot and WordPress session management.
+-   Optional XML-RPC/pingback controls, basic security headers and built-in file-editor hardening.
+-   Conservative basic rate limiting and manual IP allow/block rules.
+-   Dashboard analytics, activity logs and CSV export.
+-   Basic manual malware scanning with findings only; no destructive
+    cleanup in Free.
+
+Pro is a separate add-on that extends the same Free installation with
+advanced detection, traffic controls, scheduled scanning, safe
+remediation, extended reporting and premium support.
+
+Do **not** advertise a network-level firewall, volumetric DDoS
+mitigation, guaranteed content-theft prevention, complete malware
+detection or guaranteed cleanup. A WordPress plugin running at PHP level
+cannot absorb attacks that saturate the network or hosting connection
+before WordPress executes.
+
+------------------------------------------------------------------------
+
+## 2. UX principles --- non-negotiable
+
+1.  **Beginner-first:** use plain language, not unexplained security
+    jargon.
+2.  **Safe defaults:** start in Monitor mode or a conservative
+    protection preset. Do not silently block uncertain visitors.
+3.  **Explain every control:** each setting needs a one-sentence
+    explanation and an example of its effect.
+4.  **Progressive disclosure:** show common controls first; put advanced
+    controls in a collapsed "Advanced settings" area.
+5.  **Clear navigation:** use a grouped sidebar with Overview, Crawler
+    Management, Firewall, Login Security, Traffic Control, Malware
+    Scanner, WordPress Hardening, Activity and Settings. Show Upgrade to
+    Pro in a separate Plan & Billing group.
+6.  **No misleading numbers:** label the period and source of every
+    metric. Never call cached or periodically refreshed data
+    "real-time".
+7.  **Recoverable actions:** provide Undo/Remove controls, clear
+    warnings and safe defaults. Do not lock administrators out.
+8.  **Accessible:** keyboard-operable controls, visible focus, adequate
+    contrast, labels, help text and screen-reader announcements.
+9.  **Consistent patterns:** the same switch, status label, save
+    feedback, confirmation dialog and empty state should look and behave
+    the same everywhere.
+10. **Performance-aware:** no heavy admin assets on unrelated WordPress
+    screens and no unnecessary frontend JavaScript.
+
+### Reference UX to learn from
+
+Use the public Bot Traffic Shield plugin as a usability reference, not
+as a source to copy. Useful patterns include provider-level switches,
+card-based rules, bulk actions, KPI cards, activity logs, CSV export and
+warnings before changing search-engine access.
+
+BotSentry should simplify the experience further: fewer tabs, clearer
+labels, three understandable protection presets, and a short explanation
+beside every potentially disruptive setting.
+
+Reference: https://wordpress.org/plugins/bot-traffic-shield/
+
+------------------------------------------------------------------------
+
+## 3. Information architecture
+
+### Main navigation
+
+Use grouped sidebar navigation rather than placing every security feature under one crowded Protection menu. The current demo uses the following structure:
+
+| Group | Navigation item | Purpose |
+|---|---|---|
+| Workspace | Overview | Protection summary, recent activity and recommended actions |
+| Protection | Crawler Management | AI crawler, search engine, custom User-Agent and robots.txt policies |
+| Protection | Firewall | Basic application-layer firewall |
+| Protection | Login Security | 2FA, custom login URL, brute-force protection, honeypot and sessions |
+| Protection | Traffic Control | Rate limiting and IP allow/block management |
+| Protection | Malware Scanner | Manual, non-destructive scan and findings |
+| Protection | WordPress Hardening | XML-RPC, security headers and file-editor controls |
+| Monitoring | Activity | Security events, filters and CSV export |
+| Preferences | Settings | General, privacy, crawler integration, advanced and tools |
+| Plan & Billing | Upgrade to Pro | Pro benefits, Free vs Pro comparison and purchase route |
+
+Keep the sidebar labels short and use consistent icons. On smaller screens, allow the navigation groups to wrap or scroll without hiding access to any section.
+
+### Module sub-navigation
+
+Use the same vertical, Settings-style sub-navigation pattern for modules with several related controls. Keep the left sub-navigation narrow and the selected panel on the right. On mobile, convert it into a horizontally scrollable tab row.
+
+- **Crawler Management:** AI Crawler Rules, Search Engine Rules, Custom User-Agent, robots.txt.
+- **Login Security:** Two-Factor Authentication, Custom Login URL, Brute Force Protection, Login Honeypot, Session Management.
+- **Traffic Control:** Rate Limiting, IP Management.
+- **WordPress Hardening:** XML-RPC & Pingbacks, Security Headers, File Editor.
+- **Settings:** General, Privacy & Logs, Crawler & robots.txt, Advanced, Tools.
+
+Do not create a separate top-level navigation item for every small setting. Group related controls in these focused sub-navigation panels.
+
+### Pro discovery and upgrade experience
+
+A Free-only installation must make the optional Pro add-on easy to discover without interrupting security work.
+
+- Add a dedicated **Upgrade to Pro** item under a clearly labelled Plan & Billing group in the sidebar.
+- Add a compact Pro promotion card in the sidebar and one contextual promotion on the Overview page. Do not repeat upgrade banners on every settings screen.
+- The Upgrade to Pro page must explain that Pro is a separate add-on requiring BotSentry Free, not a replacement plugin.
+- Show concrete Pro benefits: Smart Bot Detection, Advanced Firewall Rules, Advanced Rate Limiting, temporary IP bans and history, Country Blocking, Advanced/Scheduled Malware Scanning, Quarantine & Safe Cleanup, Advanced Reports, extended logs, Alerts/Webhooks and Priority Support.
+- Include a concise Free vs Pro comparison table.
+- Explicitly reassure users that all Free features remain available, especially AI Crawler Rules, Search Engine Rules, custom User-Agent rules, robots.txt integration, TOTP 2FA and Custom Login URL.
+- Provide a clear **Purchase Pro** CTA. Until a real checkout URL, pricing and licensing service are configured, label the CTA **(Soon)** and show a clear demo notice instead of sending users to a placeholder or invented URL.
+- Do not use fake discounts, fake scarcity, unverified testimonials, fake customer counts or misleading feature claims.
+- Do not block or delay access to Free security controls with upgrade modals.
+
+### Page layout rules
+
+-   Use one page title and one short description per screen.
+-   Put the most important action near the top.
+-   Use provider cards for crawler policies, with a provider name,
+    description, crawler identifiers and a simple action selector.
+-   Include search/filter and Select All / Deselect All or Allow All /
+    Block Selected bulk actions where safe.
+-   Show clear labels for Free features; do not add unnecessary Pro
+    badges to Free crawler controls.
+-   Use confirmation dialogs before bulk blocking, blocking a verified
+    search crawler or changing SEO-sensitive rules.
+-   Keep tables responsive. On narrow screens, convert rows into
+    readable stacked details.
+-   Provide useful empty states, such as "No crawler requests have been
+    recorded in this period."
+-   Show "Saving...", "Saved" or a clear error for asynchronous changes.
+
+## 4. First-run onboarding
+
+Show the wizard once after activation. It must be skippable and
+accessible again from Settings.
+
+### Step 1 --- Welcome
+
+Headline: **"Let's protect your website."**
+
+Explain in two short sentences what BotSentry monitors and what it can
+block. Do not claim that a site is fully secure.
+
+### Step 2 --- Choose a protection level
+
+Offer three presets:
+
+  -----------------------------------------------------------------------
+  Preset                  Plain-language          Behaviour
+                          explanation             
+  ----------------------- ----------------------- -----------------------
+  Monitor only            "Watch traffic and show Log detection; no
+                          suspicious activity. Do automated blocking of
+                          not block based on      uncertain visitors
+                          uncertain signals."     
+
+  Recommended             "Block known bad bot    Enable conservative
+                          signatures while        known-bad signatures
+                          keeping normal visitors and safe defaults
+                          and verified search     
+                          engines working."       
+
+  Strict                  "Apply stronger rules.  Explicit opt-in; show
+                          This may block some     warning and exclusions
+                          legitimate automated    before activation
+                          tools."                 
+  -----------------------------------------------------------------------
+
+Default selection: **Recommended** only if the initial signature set is
+well tested; otherwise default to Monitor only. The developer must
+document the final default and test it.
+
+### Step 3 --- Review crawler preferences
+
+Show a short summary of the default AI crawler and Search Engine
+Rules: - Core verified search crawlers remain allowed by default. -
+Regional search engines, social previews, SEO tools and monitoring
+crawlers start in Allow or Monitor according to the selected preset. -
+AI crawler providers start in Monitor by default so the site owner can
+review activity before choosing to block them. - The user can change
+individual providers later from Crawler Management → AI Crawler Rules or Search
+Engine Rules.
+
+Do not force users to configure every provider during onboarding.
+
+### Step 4 --- Review and activate
+
+Show a summary of the selected preset and the request-protection rules
+that will be enabled. Require an explicit "Enable protection" action.
+Offer "Start in Monitor mode" as the safe alternative.
+
+After completion, take the user to Overview. Never make the user
+configure every bot individually during onboarding.
+
+------------------------------------------------------------------------
+
+## 5. Overview dashboard
+
+### Above the fold
+
+1.  **Protection status panel**
+    -   Status: Monitoring / Protecting / Needs attention / Paused.
+    -   One-sentence explanation.
+    -   Main action: "Review protection" or "Enable protection".
+    -   "Last updated" timestamp.
+2.  **Four summary metrics**
+    -   Requests checked (selected period).
+    -   Requests blocked.
+    -   Suspicious requests monitored.
+    -   Active protection rules.
+3.  **Recent activity**
+    -   Latest 5 events.
+    -   Time, event type, outcome, reason.
+    -   "View all activity" link.
+4.  **Recommended next step**
+    -   One actionable recommendation at a time.
+    -   Explain why it matters.
+    -   Link directly to the relevant setting.
+
+### Dashboard language examples
+
+-   Good: "BotSentry blocked 18 requests matching a known scraper
+    signature in the last 24 hours."
+-   Bad: "18 threats neutralized in real time."
+-   Good: "No blocked requests recorded in the last 24 hours."
+-   Bad: "Your website is 100% secure."
+
+Metrics must be calculated from actual records. If logging is disabled,
+clearly label metrics as unavailable rather than showing zero. Detailed
+security-event logs are retained for 24 hours in Free; privacy-conscious
+daily aggregate counters may be retained for up to 30 days to power
+historical dashboard charts. Clearly distinguish these two data stores
+and retention periods in the UI.
+
+------------------------------------------------------------------------
+
+## 6. Protection screen
+
+Use a beginner-friendly page with clear groups. The complete AI Crawler
+Rules and Search Engine Rules experiences are included in Free. Pro adds
+advanced detection and controls; it does not unlock the basic crawler
+policy catalogue.
+
+### 6.1 Master protection control
+
+-   Toggle: "Enable BotSentry protection".
+-   Explain that this controls request protection (bot rules, firewall,
+    brute-force checks and rate limits), not malware scanning.
+-   Display current mode and last change.
+-   If disabling, ask for confirmation and explain which request
+    protections will stop.
+-   Malware scanning remains a separate administrator-initiated task.
+
+### 6.2 Protection mode
+
+Use three radio cards:
+
+-   **Monitor only** --- record detections; do not block uncertain
+    traffic.
+-   **Recommended** --- block verified known-bad signatures and apply
+    conservative request limits.
+-   **Strict** --- stronger blocking; may affect legitimate bots,
+    integrations or automated tools.
+
+Always show a warning before Strict mode. Provide a "Review what will
+change" link. The mode must not silently change individual crawler
+preferences.
+
+### 6.3 AI Crawler Rules --- Free
+
+Provide the full supported AI crawler policy catalogue in Free. Do not
+show Pro locks, placeholders or disabled provider toggles for policies
+that are part of the supported Free catalogue.
+
+Organize provider cards into understandable groups, for example:
+
+-   OpenAI crawler families (distinguish training crawlers from
+    search/user-initiated crawlers).
+-   Anthropic.
+-   Google AI crawler token (keep Google-Extended distinct from
+    Googlebot).
+-   Perplexity.
+-   Meta.
+-   Apple (keep Applebot-Extended distinct from standard Applebot).
+-   ByteDance.
+-   Common Crawl.
+-   Cohere.
+-   Amazon.
+-   Other supported AI/data crawlers.
+
+The actual catalogue must be maintained in version-controlled data
+with: - Provider display name. - Short purpose/description. - Exact
+known User-Agent signatures. - Policy group and default action. -
+Last-reviewed date and source/reference notes. - Whether the signature
+is verified, community-reported or uncertain.
+
+Each provider card includes: - Provider name and short description. -
+Known crawler identifiers/User-Agent strings in a collapsible details
+area. - Current action: Allow / Monitor / Block. - A clear status and
+save feedback. - "Why is this crawler listed?" explanation.
+
+Controls: - Search/filter providers. - Filter by category and current
+action. - Allow All, Monitor All and Block Selected/Block All with
+confirmation. - Select All / Deselect All. - Reset to recommended
+defaults. - Show the number of enabled, monitored and blocked policies.
+
+Safety: - AI crawler policies must not accidentally block ordinary
+Googlebot or other verified search crawlers. - Google-Extended is an
+AI-training control token and must not be treated as Googlebot Search. -
+Applebot-Extended must remain distinct from standard Applebot. - Do not
+claim that a robots.txt directive actively blocks a non-compliant
+crawler. - Default AI crawler action to Monitor or another clearly
+disclosed, user-approved safe default; do not silently block every AI
+provider on activation.
+
+### 6.4 Search Engine Rules --- Free
+
+Provide the complete Search Engine Rules interface in Free.
+
+Organize policies into:
+
+1.  **Core search engines** --- Google, Bing and other verified major
+    search crawlers. Keep the verified core list protected and Allowed
+    by default. Do not identify a crawler from User-Agent alone.
+2.  **Regional and alternative search engines** --- for example, Baidu,
+    Yandex and other maintained entries.
+3.  **Social preview crawlers** --- link-preview crawlers for supported
+    social networks and messaging platforms.
+4.  **SEO, uptime and monitoring tools** --- supported site-audit,
+    search-preview, uptime and monitoring crawlers.
+5.  **Other known crawlers** --- maintained catalog entries not covered
+    above.
+
+Each entry has: - Name and category. - Short description. - Verification
+status where applicable. - Allow / Monitor / Block action, except
+protected core crawlers in the simplified interface. - User-Agent
+details in a collapsed panel. - A warning explaining SEO, social-preview
+or monitoring impact before blocking.
+
+Bulk controls: - Allow All for a selected non-core category. - Monitor
+Selected. - Block Selected with a confirmation summary. - Reset to
+recommended defaults.
+
+Do not provide a one-click action that blocks all search engines, social
+preview bots and monitoring tools together. If an advanced override for
+a protected crawler is ever added, require an explicit warning, a second
+confirmation and verified identity handling.
+
+### 6.5 Trusted crawler safety
+
+-   Never assume a request is Googlebot, Bingbot or another trusted
+    crawler solely because its User-Agent claims to be one.
+-   Where feasible, verify supported search crawlers using their
+    published verification method or maintained official IP ranges.
+-   Keep verification status visible: Verified / Unverified / Unknown.
+-   A User-Agent string alone is not proof of identity.
+-   Keep verified core search crawlers allowed by default.
+-   `robots.txt` rules are advisory for compliant crawlers; they do not
+    stop hostile clients. Explain this distinction in the UI.
+
+### 6.6 robots.txt integration --- Free
+
+-   Generate policy-specific Allow/Disallow directives for compliant
+    crawlers when the site owner enables this integration.
+-   Preserve existing site and SEO-plugin directives; do not overwrite
+    the full robots.txt output.
+-   Avoid duplicate or contradictory directives.
+-   Show a preview before applying policy changes.
+-   Keep core verified search crawlers allowed by default.
+-   Explain that robots.txt is a request, not an access-control
+    mechanism.
+-   Actual request blocking must be performed by the request-protection
+    engine when enabled and supported.
+-   If another plugin or server rule owns robots.txt output, show a
+    compatibility warning and avoid conflicting output.
+
+### 6.7 Custom User-Agent and bot rules --- Free
+
+Provide a simple rule builder: - Rule name. - Match type: User-Agent
+contains / exact supported signature. - Value. - Action: Allow / Monitor
+/ Block. - Optional note. - Save, edit, disable and remove.
+
+Include one User-Agent per line for bulk entry, with validation and
+preview. Do not accept arbitrary PHP, shell commands, executable code or
+unsafe regular expressions in the beginner UI. Custom rules must not
+override protected core crawler safeguards without an explicit advanced
+warning.
+
+### 6.8 Basic firewall --- Free
+
+Free includes a conservative WordPress/PHP application-layer firewall.
+
+-   Enable/disable the basic firewall.
+-   Use maintained, explicit rules to inspect suspicious request
+    methods, malformed request patterns, suspicious paths and clearly
+    malicious payload patterns.
+-   Each rule has a plain-language name, short explanation, action and
+    reason code.
+-   Default uncertain matches to Monitor rather than Block.
+-   Provide a "Recently triggered firewall rules" summary.
+-   Exempt essential WordPress routes and verified trusted services
+    where appropriate.
+-   Do not expose raw regular expressions or arbitrary code in the
+    beginner UI.
+-   This is not a network-level firewall, cloud WAF or volumetric DDoS
+    protection.
+
+### 6.9 Brute force protection --- Free
+
+-   Protect WordPress login authentication against repeated failed
+    attempts.
+-   Provide a simple enable/disable switch and conservative preset.
+-   Use a configurable attempt window and temporary cooldown with safe
+    bounds.
+-   Do not store raw passwords or authentication payloads.
+-   Avoid permanent account lockouts and username enumeration.
+-   Provide a safe administrator recovery path.
+-   Test compatibility with application passwords, REST authentication,
+    SSO and WooCommerce.
+
+### 6.10 Two-factor authentication (2FA) --- Free
+
+Provide optional TOTP-based two-factor authentication compatible with standard authenticator apps.
+
+- Users can enrol from their WordPress profile and verify the first code before 2FA is enabled.
+- Provide a locally generated QR code or a manually copyable secret; never send the secret to a third-party QR service.
+- Allow administrators to require 2FA for selected roles, with an enrollment grace period and clear notices.
+- Generate one-time recovery codes and display them only once.
+- Store recovery codes as secure hashes; invalidate each code after use and invalidate old codes when a new set is generated.
+- Encrypt TOTP secrets at rest using a reviewed encryption approach and WordPress salts/keys; fail safely if secure encryption is unavailable.
+- Verify codes with a narrow clock-drift window and constant-time comparisons where applicable.
+- Never log TOTP secrets, recovery codes or submitted authentication codes.
+- Provide a tested recovery process that does not create a universal hidden bypass. Document WP-CLI or controlled filesystem recovery for site owners.
+- Do not interfere with XML-RPC/application passwords, REST authentication, SSO, WooCommerce, multisite or other non-interactive authentication flows; test each supported integration.
+- Provide an administrator-safe enrollment grace period and prevent an administrator from enforcing 2FA before a recovery path is available.
+
+### 6.11 Custom login URL --- Free
+
+Allow the site owner to choose a custom login slug, for example `/member-access/`.
+
+- Validate the slug against reserved WordPress routes, invalid characters and existing rewrite conflicts.
+- Generate and preview the full login URL before enabling it.
+- Preserve login, logout, password reset, registration and supported multisite flows.
+- Exclude the custom login route and related authentication endpoints from page caching; detect common cache conflicts where feasible.
+- Flush rewrite rules only on activation/deactivation or when the slug changes, never on every request.
+- Do not reveal the new login path by redirecting every request to the old `wp-login.php` path.
+- Explain that a custom login URL is an extra obscurity layer, not a replacement for 2FA, strong passwords or brute-force protection.
+- Provide a documented recovery route before enabling the feature. Support a WP-CLI disable command and a filesystem recovery procedure (temporarily renaming the plugin directory) if the user is locked out.
+- Do not create a universal secret bypass URL.
+- Test password reset emails, WooCommerce login/registration, SSO, REST, AJAX, XML-RPC, multisite and common cache/security plugins.
+- If route rewriting or compatibility cannot be verified, leave the feature in Monitor/disabled state and explain why.
+
+### 6.12 Login honeypot and generic login errors --- Free
+
+- Add a low-friction hidden honeypot field to supported login forms.
+- Start in Monitor mode; do not block solely on one weak signal.
+- Do not interfere with password managers, browser autofill, keyboard navigation or assistive technology.
+- Apply only to supported WordPress login flows and document integrations that are not covered.
+- Offer generic login error messages that do not reveal whether a username exists.
+- Do not collect or log passwords, form bodies or secret authentication fields.
+
+### 6.13 WordPress session management --- Free
+
+- Show the current user's active sessions using WordPress session-token APIs.
+- Display safe metadata such as session age and approximate device/browser label only where available; never display raw session tokens.
+- Let a user revoke their other sessions and let a properly authorized administrator revoke sessions for managed users.
+- Require capability checks and nonce validation for revocation actions.
+- Clearly warn that revoking sessions signs users out on other devices.
+- Do not store or export raw session tokens.
+
+### 6.14 WordPress hardening --- Free
+
+**XML-RPC and pingbacks**
+- Offer separate, opt-in controls for restricting XML-RPC authentication methods and disabling pingbacks.
+- Explain possible impact on Jetpack, WordPress mobile apps, remote publishing and third-party integrations.
+- Do not conflate disabling authenticated XML-RPC methods with disabling the entire XML-RPC endpoint.
+- Preserve default behaviour until the site owner explicitly enables a restriction.
+
+**Basic security headers**
+- Offer conservative opt-in headers such as `X-Content-Type-Options: nosniff` and a privacy-conscious `Referrer-Policy`.
+- Make frame protection optional because embedding may be a legitimate site feature.
+- Detect existing headers and avoid overwriting a CDN, host or another security plugin's policy.
+- Do not automatically enable HSTS or a restrictive Content-Security-Policy. Explain that HSTS should be enabled only after HTTPS and subdomain readiness are verified.
+
+**Disable the built-in plugin/theme file editor**
+- Offer a clear control to disable the WordPress dashboard file editor.
+- Respect an existing `DISALLOW_FILE_EDIT` constant in `wp-config.php`; do not overwrite or edit `wp-config.php` automatically.
+- Explain when the constant is already defined and provide manual instructions if the plugin cannot safely control it.
+- Keep plugin/theme updates and normal installation workflows working.
+
+All hardening options must be reversible, compatibility-aware, documented and disabled or conservative by default where a site integration may break.
+
+
+### 6.15 Basic rate limiting --- Free
+
+-   Enable/disable.
+-   Simple presets: Relaxed / Recommended.
+-   Explain excessive request activity in plain language.
+-   Show request window and threshold in Advanced details.
+-   Exempt essential WordPress routes, payment callbacks, webhooks and
+    verified integrations where appropriate.
+-   Use atomic counters or concurrency-safe storage; do not rely on
+    race-prone read-then-write transients.
+-   Support IPv4 and IPv6.
+-   Provide Monitor mode before enforcement.
+
+### 6.16 IP management --- Free baseline
+
+Free includes manual IP allow/block rules: - Add an IP to the allow list
+or block list. - Edit or remove a manual rule. - Validate IPv4 and IPv6
+input. - Show reason/note and creation date. - Warn before blocking the
+administrator's current verified IP.
+
+Pro adds temporary automated bans, expiry controls, per-IP history, bulk
+management and advanced IP intelligence.
+
+### 6.17 Basic malware scanner --- Free
+
+Free includes a manual, non-destructive scan: - WordPress core integrity
+checks against official checksums where supported. - Basic
+known-signature and suspicious-pattern checks. - Bounded batches to
+avoid timeouts and memory exhaustion. - Findings with file path,
+category, severity, scan time and explanation. - Mark as
+reviewed/ignored with a reason. - Rescan selected files.
+
+Free must never execute scanned files or automatically modify, delete or
+quarantine files. Heuristic matches must be labelled "Potentially
+suspicious", not confirmed malware. Do not scan on every visitor request
+or upload file contents externally by default.
+
+### 6.18 Pro feature previews
+
+Pro may add advanced bot scoring, advanced firewall rule builder,
+advanced rate controls, country blocking, scheduled/deeper malware
+scanning, quarantine/remediation, extended logs, advanced reports,
+notifications and priority support. Do not lock any AI Crawler Rules,
+Search Engine Rules, standard crawler catalogue, robots.txt integration
+or basic custom User-Agent rule behind Pro.
+
+## 7. Activity screen
+
+### Default table columns
+
+-   Time.
+-   Visitor/IP (mask by default if privacy settings require it).
+-   Detected bot or rule.
+-   Request category/path (do not expose sensitive query strings).
+-   Result: Allowed / Monitored / Blocked / Rate-limited.
+-   Reason.
+
+### Filters
+
+-   Date range: 24 hours / 7 days / 30 days / custom.
+-   Result.
+-   Bot category: AI crawler / search engine / social preview /
+    SEO-monitoring / other / firewall / brute force / rate limit.
+-   Provider/crawler name.
+-   Search by IP or rule name, subject to privacy configuration.
+
+Detailed Free security-event logs are retained for 24 hours. Aggregated
+dashboard counters may be retained for up to 30 days and must not be
+presented as detailed event history.
+
+### Event details drawer
+
+Show:
+
+-   Event ID.
+-   Timestamp and timezone.
+-   Detection reason and rule ID.
+-   Bot name and User-Agent (truncate long values; allow expansion).
+-   IP address only for users with the required capability and if
+    full-IP storage is enabled.
+-   Sanitized request path, HTTP method and response outcome.
+-   "Allow this IP" / "Block this IP" actions only if IP management is
+    enabled and the user has permission.
+
+### Export
+
+-   CSV export with capability and nonce checks.
+-   Respect current filters.
+-   Protect against spreadsheet formula injection by safely neutralizing
+    cells beginning with `=`, `+`, `-`, or `@`.
+-   Do not include secrets, cookies, authorization headers, full query
+    strings or POST bodies.
+
+------------------------------------------------------------------------
+
+## 8. Settings screen
+
+Use plain-language groups:
+
+### General
+
+-   Protection enabled.
+-   Default mode.
+-   Admin notices.
+-   Reset settings (confirmation required).
+
+### Privacy & logs
+
+-   Enable/disable event logging.
+-   Free detailed-event retention: 24 hours.
+-   Free aggregate dashboard statistics: up to 30 days, clearly
+    separated from detailed logs.
+-   Store full IP / masked IP / privacy-preserving hash only according
+    to the selected privacy policy and explain limitations.
+-   Clear logs and aggregate statistics.
+-   Explain what is collected, why, where it is stored and how to remove
+    it.
+
+### Crawler policy & robots.txt
+
+-   AI Crawler Rules and Search Engine Rules are available in Free.
+-   Show whether BotSentry is adding robots.txt directives.
+-   Provide a preview and conflict/compatibility status.
+-   Explain that robots.txt is advisory and does not actively block
+    hostile clients.
+
+### Advanced
+
+-   Trusted proxy configuration (hidden by default).
+-   Debug logging (off by default; automatically redact sensitive data).
+-   Developer hooks/documentation link.
+
+### Tools
+
+-   Export settings.
+-   Import settings with strict schema validation.
+-   Run compatibility check.
+-   Restore safe defaults.
+
+Do not expose proxy-header trust settings to beginners. Never trust
+`X-Forwarded-For`, `Forwarded` or similar headers unless the request
+came through a specifically configured trusted proxy.
+
+------------------------------------------------------------------------
+
+## 9. Free feature boundary
+
+The Free edition is a complete, useful anti-bot policy manager and
+baseline security plugin. **Crawler policy management is not a Pro
+upsell.**
+
+  ---------------------------------------------------------------------
+  Feature                            Free edition
+  ---------------------------------- ----------------------------------
+  AI Crawler Rules                   Full supported catalogue;
+                                     provider-level controls
+
+  Individual AI crawler Allow /      Yes
+  Monitor / Block                    
+
+  AI crawler categories, search and  Yes
+  filters                            
+
+  Search Engine Rules                Full supported catalogue
+
+  Core verified search engine        Yes, allowed by default
+  protection                         
+
+  Regional and alternative search    Yes
+  engine rules                       
+
+  Social preview crawler rules       Yes
+
+  SEO, uptime and monitoring crawler Yes
+  rules                              
+
+  Bulk crawler actions               Yes, with safe confirmations
+
+  Trusted crawler verification       Yes, for supported crawlers
+
+  robots.txt integration             Yes, with preview and
+                                     conflict-safe output
+
+  Custom User-Agent rules            Yes
+
+  Known malicious bot signatures     Yes
+
+  Basic application-layer firewall   Yes
+
+  Brute force protection             Yes
+
+  TOTP two-factor authentication      Yes, authenticator app and
+                                      one-time recovery codes
+
+  Custom login URL                   Yes, with recovery safeguards
+
+  Login honeypot and generic errors  Yes
+
+  WordPress session management       Yes, using core session APIs
+
+  XML-RPC and pingback controls       Yes, opt-in and compatibility-aware
+
+  Basic security headers             Yes, opt-in and conflict-aware
+
+  Disable built-in file editor       Yes, respecting wp-config.php
+
+  Basic rate limiting                Yes, conservative and
+                                     concurrency-safe
+
+  Manual IP allow/block              Yes
+
+  Dashboard analytics                Yes, basic metrics and 7/14/30-day
+                                     aggregate trends
+
+  Security event logs                Yes, 24-hour detailed retention
+
+  CSV export                         Yes, subject to the available
+                                     retained event data
+
+  Basic malware scanner              Yes, manual and non-destructive
+
+  Advanced bot scoring               Pro
+
+  Advanced firewall rules            Pro
+
+  Advanced rate rules, burst control Pro
+  and route-specific limits          
+
+  Temporary IP bans, IP history and  Pro
+  bulk IP management                 
+
+  Country blocking                   Pro, only with a maintained GeoIP
+                                     source
+
+  Extended detailed-log retention    Pro
+
+  Advanced malware scanning and      Pro
+  file-integrity monitoring          
+
+  Scheduled malware scanning         Pro
+
+  Quarantine and guided/automated    Pro, with recovery safeguards
+  cleanup                            
+
+  Advanced reports and anomaly       Pro
+  detection                          
+
+  Configurable alerts and webhooks   Pro
+
+  Priority support                   Pro, only with published support
+                                     terms
+  ---------------------------------------------------------------------
+
+Do not reduce or lock AI Crawler Rules, Search Engine Rules, the
+standard crawler catalogue, robots.txt integration, basic crawler
+analytics, custom User-Agent rules, TOTP 2FA, custom login URL, session
+management or the baseline hardening controls to create an artificial
+Free limitation.
+
+Free malware scanning is best-effort and non-destructive. It must not be
+marketed as a guarantee that a website is malware-free.
+
+## 10. Suggested Free plugin structure
+
+**Canonical folder name:** `botsentry-security/`\
+**Main file:** `botsentry-security/botsentry-security.php`
+
+This is the standalone WordPress.org plugin and the required foundation
+for the optional Pro add-on.
+
+``` text
+botsentry-security/
+├── botsentry-security.php
+├── uninstall.php
+├── readme.txt
+├── includes/
+│   ├── Core/
+│   ├── Admin/
+│   ├── Request/
+│   ├── Catalog/
+│   │   ├── class-ai-crawler-catalog.php
+│   │   ├── class-search-engine-catalog.php
+│   │   ├── class-social-crawler-catalog.php
+│   │   └── class-signature-updater.php
+│   ├── Policies/
+│   │   ├── class-ai-crawler-policies.php
+│   │   ├── class-search-engine-policies.php
+│   │   ├── class-custom-user-agent-rules.php
+│   │   ├── class-robots-txt-integration.php
+│   │   └── class-policy-engine.php
+│   ├── Detection/
+│   │   ├── class-bot-detector.php
+│   │   ├── class-crawler-verifier.php
+│   │   ├── class-firewall.php
+│   │   ├── class-brute-force-guard.php
+│   │   └── class-rate-limiter.php
+│   ├── IP/
+│   ├── Login/
+│   │   ├── class-two-factor-auth.php
+│   │   ├── class-totp-service.php
+│   │   ├── class-recovery-codes.php
+│   │   ├── class-custom-login-url.php
+│   │   ├── class-login-honeypot.php
+│   │   └── class-session-manager.php
+│   ├── Hardening/
+│   │   ├── class-xmlrpc-controls.php
+│   │   ├── class-security-headers.php
+│   │   └── class-file-editor-hardening.php
+│   ├── Scanner/
+│   │   ├── class-basic-scanner.php
+│   │   ├── class-core-integrity-checker.php
+│   │   └── class-scan-results.php
+│   ├── Analytics/
+│   │   ├── class-aggregate-stats.php
+│   │   └── class-dashboard-metrics.php
+│   ├── Logging/
+│   ├── Database/
+│   └── Privacy/
+├── assets/
+│   ├── css/
+│   ├── js/
+│   └── images/
+├── languages/
+└── tests/
+```
+
+The Free plugin owns the policy catalogues, core request engine, basic
+dashboard and event storage. Pro must extend documented APIs and must
+not replace or duplicate the Free engine. Keep crawler catalogue data
+versioned and locally available; do not require external API calls on
+visitor requests.
+
+## 11. WordPress implementation standards
+
+Follow the current official WordPress Plugin Handbook and WordPress
+Coding Standards.
+
+### 11.1 Compatibility and plugin metadata
+
+-   Add a valid plugin header and GPL-compatible license.
+-   Use a unique text domain: `botsentry-security`.
+-   Set `Requires at least` and `Requires PHP` only after testing the
+    actual minimum supported versions.
+-   Keep the WordPress.org Free package self-contained; do not require a
+    paid external service for core Free protection.
+-   Use the WordPress Plugin Directory readme format (`readme.txt`) for
+    directory distribution.
+-   Use the PHP namespace `BotSentry\\Free\\`. Prefix global hooks,
+    options, constants, cron hooks and custom database tables with
+    `botsentry_`.
+-   Do not use generic names such as `security_options`, `bot_blocker()`
+    or `PLUGIN_VERSION`.
+
+### 11.2 Input, output and request security
+
+For every admin, AJAX, REST and frontend action:
+
+-   Validate data against an explicit schema and reject invalid values.
+-   Sanitize input with the appropriate WordPress function.
+-   Unslash WordPress request data before sanitizing where applicable.
+-   Escape output at the point of rendering (`esc_html()`, `esc_attr()`,
+    `esc_url()`, `wp_kses()` as appropriate).
+-   Check user capabilities for every privileged action; do not rely on
+    hiding a button.
+-   Verify a nonce for state-changing requests. A nonce is not a
+    replacement for capability checks.
+-   For AJAX, use `check_ajax_referer()` and `current_user_can()`.
+-   For REST routes, provide a restrictive `permission_callback` and
+    validate the request schema.
+-   Use prepared SQL (`$wpdb->prepare()`) for variable query values.
+-   Do not use `eval()`, dynamic PHP execution, unsafe unserialization,
+    shell execution or user-supplied executable code.
+-   Never trust User-Agent, referrer, cookies, query parameters or proxy
+    headers as proof of identity.
+
+### 11.3 WordPress APIs
+
+-   Use Settings API / Options API for ordinary settings where suitable.
+-   Use WordPress HTTP API (`wp_remote_get()` / `wp_remote_post()`) for
+    remote requests; use timeouts and validate responses.
+-   Enqueue admin CSS/JS only on BotSentry screens.
+-   Use WordPress core components and native controls where practical.
+-   Register custom REST routes only when needed; use namespaced routes
+    and strict permissions.
+-   Schedule maintenance with WP-Cron only when needed; unschedule
+    plugin events on deactivation.
+-   Do not run expensive scans, remote calls or large database queries
+    on every frontend request.
+
+### 11.4 Database and privacy
+
+-   Use options for small settings.
+-   If event volume justifies a custom table, create it with
+    `dbDelta()`, indexes and a schema version.
+-   Use prepared statements and bounded pagination.
+-   Add scheduled retention cleanup with a strict batch size.
+-   Store the minimum information needed. Do not log cookies,
+    authorization headers, passwords, POST bodies or sensitive query
+    parameters.
+-   IP addresses can be personal data. Explain collection and retention
+    in the plugin UI and privacy documentation.
+-   Provide a clear log deletion action and appropriate uninstall
+    behaviour.
+-   Do not transmit site traffic, IP addresses or event data to the
+    developer by default.
+
+### 11.5 PHP, JavaScript, CSS and accessibility
+
+-   Follow WordPress PHP, JavaScript, CSS and HTML coding standards.
+-   Use readable, small classes with clear responsibilities.
+-   Use translatable strings (`__()`, `esc_html__()`, `_x()`) with the
+    plugin text domain.
+-   Use semantic HTML, proper labels, keyboard navigation, visible focus
+    and accessible status messages.
+-   Do not communicate status using colour alone.
+-   Avoid loading third-party assets from public CDNs in wp-admin.
+-   Use a local, maintained chart library only if charts materially
+    improve understanding; otherwise prefer simple summaries.
+-   Run PHPCS with WordPress Coding Standards and JavaScript/CSS linting
+    in CI.
+
+### 11.6 Request-processing safety
+
+-   Do not block logged-in administrators by default.
+-   Exempt essential WordPress and hosting routes where blocking could
+    cause lockout or break site operation, including relevant admin,
+    login, REST, AJAX, cron, health-check, checkout and payment/webhook
+    routes. Make exemptions explicit and test them.
+-   Do not trust forwarded IP headers unless the connecting proxy is
+    explicitly configured as trusted.
+-   Support IPv4 and IPv6 correctly.
+-   Avoid blocking based only on a claimed User-Agent.
+-   A PHP-level plugin is not a network firewall and cannot stop traffic
+    that never reaches PHP.
+-   Use clear reason codes for every automated block.
+-   Provide a recovery mechanism if a rule blocks legitimate traffic.
+
+------------------------------------------------------------------------
+
+## 12. Performance requirements
+
+-   No remote API call on ordinary frontend requests.
+-   Crawler policy catalogues are loaded from local, versioned data; no
+    external request is required to evaluate a visitor request.
+-   No full-table scan for dashboard counts.
+-   Use indexed event queries and bounded pagination.
+-   Keep detailed events for 24 hours in Free; retain privacy-conscious
+    daily aggregate metrics for up to 30 days if enabled.
+-   Aggregate metrics periodically or update counters efficiently.
+-   Apply log retention in small batches.
+-   Load admin assets only on plugin pages.
+-   Avoid expensive regular expressions on every request.
+-   Cache static bot catalogs and compiled policy data.
+-   Benchmark with a realistic event volume and concurrent traffic.
+-   If logging is disabled, protection should continue to work without
+    writing event records.
+
+------------------------------------------------------------------------
+
+## 13. Testing and release acceptance
+
+Do not release until all applicable checks pass.
+
+### Functional tests
+
+-   First activation, onboarding skip and onboarding completion.
+-   Monitor, Recommended and Strict modes.
+-   Allow / Monitor / Block outcomes for AI crawler rules.
+-   Search Engine Rules, protected core crawler defaults and
+    confirmation warnings.
+-   Regional search, social preview, SEO and monitoring crawler
+    policies.
+-   Dashboard metric switcher (blocked requests / estimated bandwidth saved) and 7/14/30-day period switcher.
+-   Bandwidth-saved report discloses its estimate formula and never claims measured egress without reliable measurement.
+-   Responsive SVG trend and doughnut charts, top-scraper leaderboard and intercepted-threat feed.
+-   Crawler provider cards use consistent accessible switches and custom selection checkboxes.
+-   Bulk and individual Block actions show confirmation; protected core search crawlers cannot be blocked.
+-   Bulk crawler actions and custom User-Agent rule validation.
+-   robots.txt preview, preservation of existing directives and conflict
+    handling.
+-   Dashboard crawler breakdown, date filters and aggregate trend
+    charts.
+-   Activity filters and CSV export.
+-   TOTP enrollment, verification, recovery-code single use and regeneration.
+-   2FA enforcement grace period, administrator recovery and non-interactive authentication compatibility.
+-   Custom login URL routing, password reset, logout, registration, cache exclusions and recovery procedure.
+-   Login honeypot accessibility, password-manager and false-positive tests.
+-   Session listing and revocation through WordPress session APIs.
+-   XML-RPC authentication restriction and pingback controls remain distinct.
+-   Security-header conflict detection and opt-in behaviour.
+-   File-editor hardening respects existing wp-config.php constants.
+-   Retention cleanup and log deletion.
+-   Settings import/export validation.
+
+### Security tests
+
+-   Unauthenticated and underprivileged settings changes are rejected.
+-   Missing/invalid nonce is rejected for state-changing admin actions.
+-   Stored and reflected XSS test cases.
+-   SQL injection test cases.
+-   Malformed IP, IPv6, oversized User-Agent and invalid option
+    payloads.
+-   Spoofed search-engine User-Agent does not bypass verification.
+-   Spoofed forwarded IP header is ignored unless proxy is trusted.
+-   TOTP secrets are encrypted at rest; recovery codes are hashed and single-use.
+-   2FA codes, secrets and recovery codes never appear in logs or exports.
+-   Custom login URL has no universal secret bypass and has a tested recovery path.
+-   Session revocation never exposes raw session tokens.
+-   Security headers do not overwrite existing CDN/plugin policies without explicit user choice.
+-   CSV formula injection test.
+-   No sensitive request headers or bodies in logs.
+
+### Compatibility tests
+
+-   Current supported WordPress and PHP versions.
+-   Single-site and multisite behaviour (if advertised).
+-   WooCommerce product, cart, checkout and payment callbacks.
+-   REST API, AJAX, cron and common caching plugins.
+-   Popular SEO plugins and verified crawler access.
+-   robots.txt ownership conflicts and existing directive preservation.
+-   Pro absent, Pro active, Pro deactivated and Pro version-incompatible
+    states.
+-   2FA and custom login URL with WooCommerce, SSO, Jetpack, mobile app,
+    REST, AJAX, XML-RPC, multisite and common cache/security plugins.
+-   Deactivation and uninstall behaviour.
+
+### UX acceptance
+
+A first-time user should be able to: 1. Understand the Overview status
+in under 10 seconds. 2. Enable the recommended protection without
+reading technical documentation. 3. Find the reason for a blocked
+request in no more than two interactions. 4. Understand the effect of
+Strict mode before enabling it. 5. Recover from an incorrect custom rule
+without editing the database.
+
+------------------------------------------------------------------------
+
+## 14. Definition of done
+
+-   The plugin works as a complete standalone Free plugin without Pro.
+-   AI Crawler Rules and Search Engine Rules are fully functional in
+    Free.
+-   The standard crawler catalogues, bulk actions, custom User-Agent
+    rules and robots.txt integration are not Pro-gated.
+-   No critical protection action depends on a remote paid service.
+-   The UI uses the four-section navigation.
+-   All controls have clear descriptions and accessible labels.
+-   No unsafe default blocks legitimate core routes or unverified search
+    crawlers.
+-   All privileged actions check capabilities and nonces.
+-   All inputs are validated/sanitized and all output is contextually
+    escaped.
+-   Privacy, retention, uninstall and compatibility behaviour are
+    documented.
+-   Automated tests and PHPCS checks pass.
+-   Claims in the readme match implemented and tested behaviour.
+
+------------------------------------------------------------------------
+
+## 15. Official developer references
+
+-   WordPress Plugin Handbook: https://developer.wordpress.org/plugins/
+-   WordPress Plugin Security:
+    https://developer.wordpress.org/plugins/security/
+-   Checking User Capabilities:
+    https://developer.wordpress.org/plugins/security/checking-user-capabilities/
+-   Settings API:
+    https://developer.wordpress.org/plugins/settings/settings-api/
+-   WordPress Coding Standards:
+    https://developer.wordpress.org/coding-standards/wordpress-coding-standards/
+-   PHP Coding Standards:
+    https://developer.wordpress.org/coding-standards/wordpress-coding-standards/php/
+-   JavaScript Coding Standards:
+    https://developer.wordpress.org/coding-standards/wordpress-coding-standards/javascript/
+-   Plugin Directory guidelines:
+    https://developer.wordpress.org/plugins/wordpress-org/
+-   Plugin readme standard:
+    https://developer.wordpress.org/plugins/wordpress-org/how-your-readme-txt-works/
+
+
+## UI refinement milestone — Demo v0.1.4
+
+- Crawler Management uses provider cards with a dedicated bulk-selection checkbox and a separate accessible active/paused switch. Do not confuse selection for bulk actions with enabling/disabling a provider rule.
+- Keep core search crawler entries visibly protected and non-editable in the standard interface.
+- Use consistent spacing, type scale, border radius, focus rings and status colours across crawler cards.
+- Ensure the card header wraps without overlapping provider identity and rule controls at tablet/mobile widths.
+- Overview includes a responsive blocked-request trend chart, crawler-category doughnut chart, 7/14/30-day period controls, request/bandwidth metric switch, KPI cards, top-scraper panel, intercepted-threat sample feed and a saved-bandwidth report.
+- Bandwidth is an estimate, not measured transfer. Disclose the assumed response-size methodology and label all demo values as illustrative until real analytics storage is implemented.
+- Validate against WordPress admin CSS to prevent global checkbox, button, table and input styles from breaking the plugin UI.
+
+
+## Pro upgrade showcase in Free admin (demo v0.1.5)
+
+The Free admin must include a dedicated **Upgrade to Pro** page with the exact section heading **WHAT PRO ADDS — Advanced features for growing websites**. The section is an informative product comparison, not an interstitial or security nag. It must explain that Free remains fully useful and that Pro is an optional add-on.
+
+The showcase must include these planned Pro capabilities, each clearly marked `(Soon)` until implemented and tested:
+- Smart Bot Detection and Advanced Firewall Rules.
+- Advanced Rate Limiting and IP Management.
+- Country and ASN rules, using maintained GeoIP/network data.
+- Advanced Threat Intelligence and IP reputation context.
+- Smart Browser Challenge with accessible fallbacks.
+- Vulnerability Intelligence for core, plugins and themes.
+- Live Traffic Inspector with privacy-aware retention.
+- REST API and WooCommerce Protection.
+- Advanced Malware Scanning, Scheduled Scanning and Quarantine/Safe Cleanup.
+- Advanced Audit Trail and Infrastructure Monitoring.
+- Emergency Security Mode with expiry and rollback.
+- Multi-site Security Management and Professional Integrations.
+- Advanced Reports, Alerts/Webhooks and Priority Support.
+
+Never imply that planned features are active. Purchase/checkout controls remain disabled or labelled `(Soon)` until a real billing and license service is implemented.
