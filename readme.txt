@@ -1,33 +1,46 @@
-=== BotSentry Security ===
+=== Webfydev BotSentry Security ===
 Contributors: botsentry
 Tags: security, bot protection, firewall, crawler, malware scanner
 Requires at least: 6.2
 Requires PHP: 7.4
-Stable tag: 0.1.5
+Stable tag: 0.1.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-An interactive user-interface demo for a beginner-friendly WordPress anti-bot and security plugin. Live security features are marked (Soon) and require development and testing.
+An interactive user-interface demo for a beginner-friendly WordPress anti-bot and security plugin, plus a live AI Crawler Rules module (BotSentry > AI Crawler Rules) with provider Allow / Monitor / Block policies and active 403 enforcement for blocked crawlers. Other planned modules are marked (Soon) and require development and testing.
 
 == IMPORTANT: DEMO ONLY ==
 
 This package is an interactive UI prototype. It uses sample data and client-side demo interactions only.
 
-It does NOT:
-* Inspect real visitor requests.
-* Block bots, IP addresses, login attempts, or malicious requests.
+It does NOT (AI Crawler Rules excepted, see below):
+* Inspect visitor requests from the demo dashboard screens.
+* Block bots, IP addresses, login attempts, or malicious requests from the demo dashboard screens.
 * Enforce firewall or rate-limit rules.
 * Modify robots.txt.
 * Verify crawler identities.
 * Scan files for malware.
 * Quarantine, repair, or delete files.
-* Store settings, logs, or activity data.
+* Store settings, logs, or activity data from the demo dashboard screens (AI Crawler Rules stores its own policy options).
 * Generate TOTP secrets, QR codes, or recovery codes.
 * Change the site's login URL or enforce two-factor authentication.
 * Read or revoke real WordPress login sessions.
 * Change XML-RPC, pingback, security-header, or file-editor settings.
 
 Do not rely on this demo to protect a production website. Real security modules will be implemented and tested separately before any production release.
+
+== AI Crawler Rules (live) ==
+
+BotSentry > AI Crawler Rules is a working Free module:
+
+* Full supported AI crawler catalogue (OpenAI, Anthropic, Google-Extended, Perplexity, Meta, Mistral AI, Applebot-Extended, ByteDance, Common Crawl, Cohere, Amazon and other supported AI/data crawlers) with exact User-Agent signatures, shown in collapsible card details.
+* Provider-level Allow / Monitor / Block controls. Every AI crawler defaults to Monitor; nothing is blocked silently.
+* Search/filter by provider, group, current action and paused status; Select visible; Allow/Monitor/Block selected; Allow all / Monitor all / Block all; Reset to recommended defaults. Blocking actions ask for confirmation.
+* Save policies asynchronously through WordPress admin-ajax and show an accessible success or error message without reloading the page.
+* Live policy counts (allowed / monitored / blocked), a master enable switch, and plain-language "Why is this crawler listed?" notes on every card.
+* Active enforcement: a request whose User-Agent matches a provider set to Block receives a minimal 403 response. Logged-in administrators, wp-admin, REST, AJAX, cron and the login screen are exempt.
+* Google-Extended is treated only as a Google AI training token (never as Googlebot) and Applebot-Extended stays distinct from standard Applebot. A User-Agent alone does not prove crawler identity.
+* robots.txt directive generation is not included yet; active blocking in this module means the 403 response above, not a robots.txt rule.
 
 == Description ==
 
@@ -57,9 +70,23 @@ All values are sample/demo values. Buttons and controls demonstrate the intended
 
 == Development roadmap ==
 
-The UI demo is the first milestone. Features marked (Soon) are planned but are not implemented yet. Real functionality will be implemented incrementally, beginning with crawler policy management, then login security (including TOTP 2FA and custom login URL), WordPress hardening and request-protection modules. Each module must have automated tests, compatibility checks, safe defaults, and a recovery path before being enabled for production use.
+The dashboard previews are the first milestone. AI Crawler Rules are live; other features marked (Soon) are planned but not implemented yet. Real functionality will be implemented incrementally, including login security (TOTP 2FA and custom login URL), WordPress hardening and request-protection modules. Each module must have automated tests, compatibility checks, safe defaults, and a recovery path before being enabled for production use.
 
 == Changelog ==
+
+= 0.1.9 =
+* Fix AJAX save failures caused by attempting to update the default-on master flag when it has no stored option.
+
+= 0.1.8 =
+* Fix false save failures by distinguishing unchanged settings from failed WordPress option updates.
+* Add a check icon to successful AI crawler rule saves.
+
+= 0.1.7 =
+* Save AI crawler rules asynchronously with accessible success/error feedback; correct filtering under WordPress admin card styles.
+* Add MistralAI-User, MistralAI-Index and MistralAI-Training from Mistral's published crawler documentation.
+
+= 0.1.6 =
+* AI Crawler Rules are live: versioned local AI crawler catalogue with provider Allow / Monitor / Block policies, Settings API sanitization and asynchronous saving, search/filters, bulk actions with confirmation, policy counts, reset to recommended defaults (Monitor), and active 403 enforcement for blocked providers. The demo dashboard AI tab now links to the live screen.
 
 = 0.1.5 =
 * Refined crawler rule card layout, custom checkboxes and active/paused switches for WordPress admin CSS compatibility.

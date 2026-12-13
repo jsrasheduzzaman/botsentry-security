@@ -1,4 +1,4 @@
-/* global document, window */
+/* global document, window, URLSearchParams */
 (function () {
 	'use strict';
 
@@ -116,11 +116,11 @@
 				'<div class="bs-brand">' +
 					'<span class="bs-brand-mark">' + icon('dashicons-shield-alt') + '</span>' +
 					'<span><strong>BotSentry</strong><small>SECURITY</small></span>' +
-					'<span class="bs-version">v0.1.5</span>' +
+					'<span class="bs-version">v0.1.9</span>' +
 				'</div>' +
 				'<div class="bs-topbar-right"><span class="bs-demo-pill">' + icon('dashicons-visibility') + ' DEMO MODE</span><span class="bs-admin-label">Free Edition Preview</span></div>' +
 			'</div>' +
-			'<div class="bs-demo-warning" role="note">' + icon('dashicons-info-outline') + '<div><strong>Demo preview — live features are (Soon).</strong><span>A (Soon) label means the feature is planned but still needs development and testing. This package contains UI previews and sample data only; no real requests are inspected or blocked, no files are scanned, and no security settings are enforced or saved.</span></div></div>' +
+			'<div class="bs-demo-warning" role="note">' + icon('dashicons-info-outline') + '<div><strong>Demo dashboard — most modules are previews.</strong><span>AI Crawler Rules are live and apply saved provider policies. Other dashboard metrics and activity use sample data; “Soon” labels mark features that are planned but not yet available.</span></div></div>' +
 			'<div class="bs-layout">' +
 				'<aside class="bs-sidebar" aria-label="BotSentry navigation">' +
 					'<div class="bs-nav-group"><div class="bs-nav-label">WORKSPACE</div>' +
@@ -375,14 +375,24 @@
 
 	function moduleLayout(tabs, current, dataName, ariaLabel, content) {
 		var tabMarkup = tabs.map(function (tab) {
-			return '<button type="button" class="bs-settings-tab ' + (current === tab[0] ? 'is-active' : '') + '" data-' + dataName + '="' + tab[0] + '">' + tab[1] + ' ' + soonTag() + '</button>';
+			var isLiveAiCrawlerTab = dataName === 'crawler-tab' && tab[0] === 'ai';
+			return '<button type="button" class="bs-settings-tab ' + (current === tab[0] ? 'is-active' : '') + '" data-' + dataName + '="' + tab[0] + '">' + tab[1] + (isLiveAiCrawlerTab ? '' : ' ' + soonTag()) + '</button>';
 		}).join('');
 		return '<div class="bs-settings-layout bs-module-layout"><nav class="bs-settings-nav" aria-label="' + escapeHtml(ariaLabel) + '">' + tabMarkup + '</nav><div class="bs-settings-content">' + content + '</div></div>';
 	}
 
+	function aiCrawlerRulesLiveView() {
+		// The live, server-rendered AI Crawler Rules form is printed by
+		// PHP inside #wbss-ai-crawler-template on this dashboard screen
+		// and cloned into this exact demo position by
+		// window.wbssMountAiCrawlerRules (wbss-ai-crawler-rules.js).
+		return '<div id="bs-ai-crawler-live"></div>' +
+			'<div class="bs-tip bs-tip-compact"><span>' + icon('dashicons-shield-alt') + '</span><div><strong>Protect legitimate search traffic</strong><p>Core search engines stay allowed by default. Review the impact before blocking regional search, social preview or SEO crawlers.</p></div></div>';
+	}
+
 	function crawlerManagementView() {
 		var tabs = [['ai', 'AI Crawler Rules'], ['search', 'Search Engine Rules'], ['custom', 'Custom User-Agent'], ['robots', 'robots.txt']];
-		var content = state.crawlerTab === 'ai' ? crawlerView('ai') : state.crawlerTab === 'search' ? crawlerView('search') : state.crawlerTab === 'custom' ? customUserAgentView() : crawlerSettings();
+		var content = state.crawlerTab === 'ai' ? aiCrawlerRulesLiveView() : state.crawlerTab === 'search' ? crawlerView('search') : state.crawlerTab === 'custom' ? customUserAgentView() : crawlerSettings();
 		return pageHeader('CRAWLER MANAGEMENT', 'Crawler Management', 'Manage AI crawlers, search engines, custom bot rules and robots.txt policies. All standard crawler controls are Free.') + moduleLayout(tabs, state.crawlerTab, 'crawler-tab', 'Crawler management sections', content);
 	}
 
@@ -429,17 +439,21 @@
 			var enabled = provider.enabled !== false ? ' checked' : '';
 			var protectedCore = !!provider.protected;
 			var action = provider.action || 'Monitor';
+			var categoryLabel = isAI && provider.id === 'google-extended' ? 'Google' : (isAI ? provider.name : provider.category);
+			var agentTokens = provider.agents.split('·').map(function (agent) {
+				return '<code class="wbss-agent-token">' + escapeHtml(agent.replace(/^\s+|\s+$/g, '')) + '</code>';
+			}).join('');
 			var actionControl = protectedCore ? '<div class="bs-protected-policy"><span class="bs-badge bs-badge-green">Always allowed</span><small>Protected core search crawler</small></div>' :
-				'<label class="bs-policy-select"><span>When matched</span><select class="bs-action-select" aria-label="Demo action for ' + escapeHtml(provider.name) + '" data-provider-action="' + escapeHtml(provider.id) + '"' + (provider.enabled === false ? ' disabled' : '') + '><option' + (action === 'Allow' ? ' selected' : '') + '>Allow</option><option' + (action === 'Monitor' ? ' selected' : '') + '>Monitor</option><option' + (action === 'Block' ? ' selected' : '') + '>Block</option></select></label>';
+				'<label class="bs-policy-select"><select class="bs-action-select" aria-label="Action for ' + escapeHtml(provider.name) + '" data-provider-action="' + escapeHtml(provider.id) + '"' + (provider.enabled === false ? ' disabled' : '') + '><option' + (action === 'Allow' ? ' selected' : '') + '>Allow</option><option' + (action === 'Monitor' ? ' selected' : '') + '>Monitor</option><option' + (action === 'Block' ? ' selected' : '') + '>Block</option></select></label>';
 			return '<article class="bs-provider-card' + (protectedCore ? ' is-protected' : '') + '">' +
 				'<div class="bs-provider-card-head">' +
 					'<label class="bs-select-box" title="Select ' + escapeHtml(provider.name) + ' for a bulk action"><input type="checkbox" aria-label="Select ' + escapeHtml(provider.name) + ' for bulk action" data-select-provider="' + escapeHtml(provider.id) + '"' + checked + '><span aria-hidden="true"></span></label>' +
-					'<span class="bs-provider-avatar">' + escapeHtml(provider.name.substring(0, 1)) + '</span>' +
-					'<div class="bs-provider-identity"><strong>' + escapeHtml(provider.name) + '</strong><small>' + escapeHtml(provider.category) + '</small></div>' +
-					'<label class="bs-rule-switch"><span class="bs-rule-switch-copy"><strong>' + (protectedCore ? 'SEO protected' : 'Rule status') + '</strong><small>' + (protectedCore ? 'Always allowed' : (provider.enabled === false ? 'Paused' : 'Active')) + '</small></span><input type="checkbox" data-provider-enabled="' + escapeHtml(provider.id) + '" aria-label="' + (provider.enabled === false ? 'Activate rule for ' : 'Pause rule for ') + escapeHtml(provider.name) + '"' + enabled + (protectedCore ? ' disabled' : '') + '><span class="bs-rule-switch-track" aria-hidden="true"></span></label>' +
+					'<span class="wbss-provider-category">' + escapeHtml(categoryLabel) + '</span>' +
+					'<label class="bs-rule-switch"><input type="checkbox" data-provider-enabled="' + escapeHtml(provider.id) + '" aria-label="Rule status for ' + escapeHtml(provider.name) + '"' + enabled + (protectedCore ? ' disabled' : '') + '><span class="bs-rule-switch-track" aria-hidden="true"></span></label>' +
 				'</div>' +
+				'<div class="bs-provider-identity-name"><strong>' + escapeHtml(provider.name) + '</strong></div>' +
 				'<p class="bs-provider-description">' + escapeHtml(provider.description) + '</p>' +
-				'<div class="bs-provider-identifiers"><span>KNOWN USER-AGENT</span><code>' + escapeHtml(provider.agents) + '</code></div>' +
+				'<div class="bs-provider-identifiers" role="group" aria-label="Known User-Agent identifiers">' + agentTokens + '</div>' +
 				'<div class="bs-provider-card-footer">' + actionControl + '<div class="bs-provider-policy-status">' + statusBadge(protectedCore ? 'Protected' : (provider.enabled === false ? 'Paused' : action)) + '</div></div>' +
 			'</article>';
 		}).join('');
@@ -770,6 +784,9 @@
 		if (state.view === 'activity') main.innerHTML = activityView();
 		if (state.view === 'settings') main.innerHTML = settingsView();
 		if (state.view === 'upgrade') main.innerHTML = upgradeView();
+		if (state.view === 'crawlers' && state.crawlerTab === 'ai' && window.wbssMountAiCrawlerRules) {
+			window.wbssMountAiCrawlerRules();
+		}
 		renderToast();
 	}
 	function demoAction(action) {
@@ -987,6 +1004,18 @@
 			toast('Demo only: ' + (setting ? setting.textContent : 'Setting') + ' ' + (event.target.checked ? 'enabled' : 'disabled') + ' in this preview. Nothing was saved.');
 		}
 	});
+
+	// Preserve the AI tab if a no-JavaScript Settings API save redirects back.
+	try {
+		var wbssParams = new URLSearchParams(window.location.search);
+		if (wbssParams.get('settings-updated') === 'true') {
+			state.view = 'crawlers';
+			state.crawlerTab = 'ai';
+			state.toast = 'AI crawler rules saved.';
+		}
+	} catch (e) {
+		// URL parsing is a progressive enhancement only.
+	}
 
 	render();
 })();

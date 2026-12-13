@@ -1,4 +1,5 @@
-# BotSentry Security --- Free Edition
+# Webfydev BotSentry Security --- Free Edition
+use prefix wbss to every function, class, css class and css id
 
 ## Product, UX, Feature and WordPress Engineering Specification
 
@@ -6,10 +7,10 @@
 **Product:** BotSentry Security (working brand; complete trademark and
 directory-slug checks before release)\
 **Edition:** Free\
-**WordPress.org plugin slug:** `botsentry-security`\
-**Plugin directory:** `botsentry-security/`\
-**Main plugin file:** `botsentry-security.php`\
-**Text domain:** `botsentry-security`\
+**WordPress.org plugin slug:** `webfydev-botsentry-security`\
+**Plugin directory:** `webfydev-botsentry-security/`\
+**Main plugin file:** `webfydev-botsentry-security.php`\
+**Text domain:** `webfydev-botsentry-security`\
 **Status:** Initial implementation specification
 
 ------------------------------------------------------------------------
@@ -332,6 +333,8 @@ Organize provider cards into understandable groups, for example:
     Googlebot).
 -   Perplexity.
 -   Meta.
+-   Mistral AI (distinguish user-triggered fetch, search indexing and
+    training crawlers).
 -   Apple (keep Applebot-Extended distinct from standard Applebot).
 -   ByteDance.
 -   Common Crawl.
@@ -806,15 +809,15 @@ marketed as a guarantee that a website is malware-free.
 
 ## 10. Suggested Free plugin structure
 
-**Canonical folder name:** `botsentry-security/`\
-**Main file:** `botsentry-security/botsentry-security.php`
+**Canonical folder name:** `webfydev-botsentry-security/`\
+**Main file:** `webfydev-botsentry-security/webfydev-botsentry-security.php`
 
 This is the standalone WordPress.org plugin and the required foundation
 for the optional Pro add-on.
 
 ``` text
-botsentry-security/
-├── botsentry-security.php
+webfydev-botsentry-security/
+├── webfydev-botsentry-security.php
 ├── uninstall.php
 ├── readme.txt
 ├── includes/
@@ -882,7 +885,7 @@ Coding Standards.
 ### 11.1 Compatibility and plugin metadata
 
 -   Add a valid plugin header and GPL-compatible license.
--   Use a unique text domain: `botsentry-security`.
+-   Use a unique text domain: `webfydev-botsentry-security`.
 -   Set `Requires at least` and `Requires PHP` only after testing the
     actual minimum supported versions.
 -   Keep the WordPress.org Free package self-contained; do not require a
@@ -1131,6 +1134,18 @@ without editing the database.
 - Overview includes a responsive blocked-request trend chart, crawler-category doughnut chart, 7/14/30-day period controls, request/bandwidth metric switch, KPI cards, top-scraper panel, intercepted-threat sample feed and a saved-bandwidth report.
 - Bandwidth is an estimate, not measured transfer. Disclose the assumed response-size methodology and label all demo values as illustrative until real analytics storage is implemented.
 - Validate against WordPress admin CSS to prevent global checkbox, button, table and input styles from breaking the plugin UI.
+
+
+## Crawler Management card layout — implementation update
+
+- Provider cards use a three-column grid on desktop, two columns on medium screens and one column on narrow screens.
+- Match the supplied box pattern: pale neutral card, thin cool-gray border, rounded corners, uppercase blue provider pill, top-right switch, provider name and description, then individually styled User-Agent chips.
+- Keep BotSentry's demo color palette and status colors. Keep the rule switch separate from Allow / Monitor / Block policy controls; any bulk selection checkbox remains independent from both.
+- Keep the live AI Crawler Rules form and demo on the shared card layout. Live controls remain server-rendered through the WordPress Settings API, with contextual output escaping and accessible labels; save provider policy maps through a nonce- and capability-checked AJAX handler using the registered sanitizers, then announce the result without a page reload. Leave the default-on master flag unstored unless a user-facing master toggle is added.
+- Search provider names, groups, descriptions and User-Agent identifiers; filter by group, current action or paused status.
+- Confirm Reset defaults, restore each catalogue default, reactivate paused rules, clear search and filters, then save asynchronously and announce the result.
+- Keep the action dropdown compact and styled like the plugin's other controls. Its accessible label identifies its purpose without a visible “When matched” caption.
+- Keep new AI crawler policies in Monitor by default. Blocking is an explicit site-owner choice because the catalogue includes search and user-requested fetch crawlers as well as training crawlers.
 
 
 ## Pro upgrade showcase in Free admin (demo v0.1.5)

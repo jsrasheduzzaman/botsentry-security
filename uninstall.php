@@ -2,11 +2,16 @@
 /**
  * Uninstall handler for BotSentry Security.
  *
- * The UI demo does not store options, logs, rules, or other site data.
+ * Removes AI Crawler Rules settings. The UI demo screen itself stores
+ * no data.
+ *
+ * @package Webfydev\BotSentrySecurity
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-// No persistent data is created by this demo version.
+delete_option( 'wbss_ai_crawler_policies' );
+delete_option( 'wbss_ai_crawler_providers_enabled' );
+delete_option( 'wbss_ai_crawler_rules_enabled' );

@@ -1,25 +1,32 @@
 <?php
 /**
- * Plugin Name: BotSentry Security
- * Description: A beginner-friendly anti-bot and WordPress security dashboard. This package is an interactive UI demo and does not enforce security rules.
- * Version:     0.1.5
+ * Plugin Name: Webfydev BotSentry Security
+ * Description: A beginner-friendly anti-bot and WordPress security dashboard. The dashboard is an interactive UI demo; AI Crawler Rules are live and enforce Allow / Monitor / Block policies.
+ * Version:     0.1.9
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author:      BotSentry Security
  * License:     GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: botsentry-security
+ * Text Domain: webfydev-botsentry-security
  * Domain Path: /languages
+ *
+ * @package Webfydev\BotSentrySecurity
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BOTSENTRY_VERSION', '0.1.5' );
+define( 'BOTSENTRY_VERSION', '0.1.9' );
 define( 'BOTSENTRY_PLUGIN_FILE', __FILE__ );
 define( 'BOTSENTRY_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BOTSENTRY_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+
+require_once BOTSENTRY_PLUGIN_DIR . 'includes/Catalog/class-wbss-ai-crawler-catalog.php';
+require_once BOTSENTRY_PLUGIN_DIR . 'includes/Policies/class-wbss-ai-crawler-policies.php';
+require_once BOTSENTRY_PLUGIN_DIR . 'includes/Admin/class-wbss-ai-crawler-admin.php';
+require_once BOTSENTRY_PLUGIN_DIR . 'includes/Request/class-wbss-ai-crawler-enforcement.php';
 
 /**
  * Register the BotSentry admin page.
@@ -76,8 +83,10 @@ function botsentry_render_admin_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( esc_html__( 'You do not have permission to access BotSentry Security.', 'botsentry-security' ) );
 	}
+	$wbss_ai_crawler_admin = new Wbss_Ai_Crawler_Admin();
 	?>
 	<div class="wrap botsentry-wp-wrap">
+		<?php $wbss_ai_crawler_admin->render_notices(); ?>
 		<div id="botsentry-app" class="botsentry-app">
 			<div class="botsentry-loading" role="status">
 				<span class="spinner is-active" aria-hidden="true"></span>
@@ -89,6 +98,11 @@ function botsentry_render_admin_page() {
 				<p><?php esc_html_e( 'BotSentry Demo requires JavaScript. No security protection is active in this demo package.', 'botsentry-security' ); ?></p>
 			</div>
 		</noscript>
+		<template id="wbss-ai-crawler-template"><?php echo $wbss_ai_crawler_admin->render_fragment(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fragment markup is escaped at render in Wbss_Ai_Crawler_Admin. ?></template>
 	</div>
 	<?php
 }
+
+$wbss_ai_crawler_admin = new Wbss_Ai_Crawler_Admin();
+$wbss_ai_crawler_admin->init();
+Wbss_Ai_Crawler_Enforcement::init();
