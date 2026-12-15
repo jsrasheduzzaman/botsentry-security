@@ -116,7 +116,7 @@
 				'<div class="bs-brand">' +
 					'<span class="bs-brand-mark">' + icon('dashicons-shield-alt') + '</span>' +
 					'<span><strong>BotSentry</strong><small>SECURITY</small></span>' +
-					'<span class="bs-version">v0.1.9</span>' +
+					'<span class="bs-version">v1.1.0</span>' +
 				'</div>' +
 				'<div class="bs-topbar-right"><span class="bs-demo-pill">' + icon('dashicons-visibility') + ' DEMO MODE</span><span class="bs-admin-label">Free Edition Preview</span></div>' +
 			'</div>' +
@@ -375,7 +375,7 @@
 
 	function moduleLayout(tabs, current, dataName, ariaLabel, content) {
 		var tabMarkup = tabs.map(function (tab) {
-			var isLiveCrawlerTab = dataName === 'crawler-tab' && (tab[0] === 'ai' || tab[0] === 'search');
+			var isLiveCrawlerTab = dataName === 'crawler-tab' && (tab[0] === 'ai' || tab[0] === 'search' || tab[0] === 'robots');
 			return '<button type="button" class="bs-settings-tab ' + (current === tab[0] ? 'is-active' : '') + '" data-' + dataName + '="' + tab[0] + '">' + tab[1] + (isLiveCrawlerTab ? '' : ' ' + soonTag()) + '</button>';
 		}).join('');
 		return '<div class="bs-settings-layout bs-module-layout"><nav class="bs-settings-nav" aria-label="' + escapeHtml(ariaLabel) + '">' + tabMarkup + '</nav><div class="bs-settings-content">' + content + '</div></div>';
@@ -406,14 +406,14 @@
 	}
 
 	function customUserAgentView() {
-		return '<div class="bs-panel"><div class="bs-panel-heading"><div><h2>Custom User-Agent Rules ' + soonTag() + '</h2><p>Create simple rules for crawlers or bots that are not included in the standard catalogue.</p></div>' + statusBadge('Free') + '</div>' +
-			'<div class="bs-info-note bs-info-note-inset">' + icon('dashicons-info-outline') + '<span>Use a specific, documented signature. Avoid broad patterns that could accidentally match legitimate browsers or search engines.</span></div>' +
-			'<div class="bs-custom-rule-form"><label>Rule name<input type="text" id="bs-ua-name" placeholder="Example: My SEO crawler"></label><label>User-Agent contains<input type="text" id="bs-ua-value" placeholder="Enter a User-Agent signature"></label><label>Action<select id="bs-ua-action"><option>Monitor</option><option>Allow</option><option>Block</option></select></label><button type="button" class="button button-primary bs-wp-button" data-demo-action="add-ua">' + icon('dashicons-plus-alt2') + ' Add rule preview</button></div>' +
-			'<div class="bs-custom-rule-sample"><span><strong>Example: Partner content checker</strong><small>UA contains: PartnerBot · Action: Monitor</small></span>' + statusBadge('Demo') + '</div></div>' +
-			'<div class="bs-panel bs-panel-spaced">' + sectionTitle('Rule safety checklist', 'How the live rule builder should validate custom entries.') +
-			checkItem('Validate the signature', 'Reject empty or excessively broad patterns.', 'demo') +
-			checkItem('Preview matching requests', 'Show possible matches before enabling enforcement.', 'demo') +
-			checkItem('Protect verified search crawlers', 'Require an explicit warning before overriding protected crawler safeguards.', 'demo') + '</div>';
+		// Live server-rendered form + preview box (#wbss-custom-user-agent-template)
+		// is cloned into this exact demo position by
+		// window.wbssMountCustomUserAgentRules (wbss-custom-user-agent-rules.js).
+		return '<div id="bs-custom-ua-live"></div>' +
+			'<div class="bs-panel bs-panel-spaced">' + sectionTitle('Rule safety checklist', 'How BotSentry validates custom entries.') +
+			checkItem('Validate the signature', 'Reject empty or excessively broad patterns.', 'done') +
+			checkItem('Preview matching requests', 'Review the rule list before enabling enforcement.', 'done') +
+			checkItem('Protect verified search crawlers', 'Custom rules cannot override protected core crawler safeguards.', 'done') + '</div>';
 	}
 	function crawlerConfirmationDialog() {
 		if (state.pendingProviderBlock) {
@@ -702,7 +702,7 @@
 
 	function settingsView() {
 		var tabs = [['general', 'General'], ['privacy', 'Privacy & Logs'], ['crawler', 'Crawler & robots.txt'], ['advanced', 'Advanced'], ['tools', 'Tools']];
-		var tabMarkup = tabs.map(function (tab) { return '<button type="button" class="bs-settings-tab ' + (state.settingsTab === tab[0] ? 'is-active' : '') + '" data-settings-tab="' + tab[0] + '">' + tab[1] + ' ' + soonTag() + '</button>'; }).join('');
+		var tabMarkup = tabs.map(function (tab) { return '<button type="button" class="bs-settings-tab ' + (state.settingsTab === tab[0] ? 'is-active' : '') + '" data-settings-tab="' + tab[0] + '">' + tab[1] + (tab[0] === 'crawler' ? '' : ' ' + soonTag()) + '</button>'; }).join('');
 		var content = state.settingsTab === 'general' ? generalSettings() : state.settingsTab === 'privacy' ? privacySettings() : state.settingsTab === 'crawler' ? crawlerSettings() : state.settingsTab === 'advanced' ? advancedSettings() : toolsSettings();
 		return pageHeader('SETTINGS', 'Settings', 'Configure how the live plugin will behave. Demo controls do not save changes.') +
 			'<div class="bs-settings-layout"><nav class="bs-settings-nav" aria-label="Settings sections">' + tabMarkup + '</nav><div class="bs-settings-content">' + content + '</div></div>';
@@ -734,12 +734,7 @@
 	}
 
 	function crawlerSettings() {
-		return '<div class="bs-panel"><div class="bs-panel-heading"><div><h2>Crawler policy & robots.txt</h2><p>Preview how crawler policies will be reflected for compliant crawlers.</p></div>' + statusBadge('Demo') + '</div>' +
-			settingRow('robots.txt integration (Soon)', 'Add policy directives while preserving existing site directives.', demoSwitch('robots', true)) +
-			settingRow('AI crawler policies', 'Full supported catalogue included in Free.', statusBadge('Free')) +
-			settingRow('Search Engine Rules', 'Full supported catalogue included in Free.', statusBadge('Free')) +
-			'<div class="bs-robots-preview"><div class="bs-robots-preview-head"><strong>robots.txt preview</strong><span>Illustrative only</span></div><pre>User-agent: GPTBot\nDisallow: /private/\n\nUser-agent: Googlebot\nAllow: /\n\n# Existing site directives are preserved in the live integration.</pre><p>robots.txt is advisory. It does not actively block non-compliant clients.</p></div>' +
-			'<div class="bs-settings-actions"><button type="button" class="button button-primary bs-wp-button" data-demo-action="robots">Preview policy changes</button></div></div>';
+		return '<div id="bs-robots-txt-live"></div>';
 	}
 
 	function advancedSettings() {
@@ -798,6 +793,12 @@
 		}
 		if (state.view === 'crawlers' && state.crawlerTab === 'search' && window.wbssMountSearchEngineRules) {
 			window.wbssMountSearchEngineRules();
+		}
+		if (state.view === 'crawlers' && state.crawlerTab === 'custom' && window.wbssMountCustomUserAgentRules) {
+			window.wbssMountCustomUserAgentRules();
+		}
+		if (((state.view === 'crawlers' && state.crawlerTab === 'robots') || (state.view === 'settings' && state.settingsTab === 'crawler')) && window.wbssMountRobotsTxt) {
+			window.wbssMountRobotsTxt();
 		}
 		renderToast();
 	}
@@ -1017,10 +1018,15 @@
 		}
 	});
 
-	// Preserve the AI tab if a no-JavaScript Settings API save redirects back.
+	// Preserve tab position after live saves redirect back here:
+	// Settings API (AI tab) or custom-rule admin-post flags (custom tab).
 	try {
 		var wbssParams = new URLSearchParams(window.location.search);
-		if (wbssParams.get('settings-updated') === 'true') {
+		if (wbssParams.get('wbss_ua_msg') || wbssParams.get('wbss_ua_error') || wbssParams.get('wbss_ua_edit')) {
+			state.view = 'crawlers';
+			state.crawlerTab = 'custom';
+			state.toast = wbssParams.get('wbss_ua_error') ? 'Please review the highlighted rule error above.' : 'Custom User-Agent rule updated.';
+		} else if (wbssParams.get('settings-updated') === 'true') {
 			state.view = 'crawlers';
 			state.crawlerTab = 'ai';
 			state.toast = 'AI crawler rules saved.';

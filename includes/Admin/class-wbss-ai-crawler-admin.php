@@ -1,53 +1,20 @@
 <?php
-/**
- * Live AI Crawler Rules, rendered inside the BotSentry dashboard at
- * Crawler Management > AI Crawler Rules — the same position and design
- * as the UI demo.
- *
- * The dashboard itself is the demo SPA (assets/js/admin.js). This class
- * prints the real, server-rendered form inside a <template> on the
- * dashboard screen; the demo script clones it into the AI tab. The
- * Settings API options and sanitizers are shared by asynchronous saves.
- *
- * @package Webfydev\BotSentrySecurity
- */
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/**
- * Registers settings/assets and renders the live AI Crawler Rules panel
- * in the dashboard's AI Crawler Rules tab.
- */
 class Wbss_Ai_Crawler_Admin {
 
-	/**
-	 * Dashboard (parent) menu slug.
-	 */
 	const PARENT_SLUG = 'botsentry-security';
 
-	/**
-	 * Settings API group for options.php.
-	 */
 	const SETTINGS_GROUP = 'wbss_ai_crawler_rules';
 
-	/**
-	 * Register all hooks.
-	 *
-	 * @return void
-	 */
 	public function init() {
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'wp_ajax_wbss_save_ai_crawler_rules', array( $this, 'ajax_save_rules' ) );
 	}
 
-	/**
-	 * Register the policy options with the Settings API.
-	 *
-	 * @return void
-	 */
 	public function register_settings() {
 		register_setting(
 			self::SETTINGS_GROUP,
@@ -80,13 +47,6 @@ class Wbss_Ai_Crawler_Admin {
 		);
 	}
 
-	/**
-	 * Enqueue the live-panel behaviour script only on the dashboard,
-	 * after the demo script that mounts the panel.
-	 *
-	 * @param string $hook_suffix Current admin page hook.
-	 * @return void
-	 */
 	public function enqueue_assets( $hook_suffix ) {
 		if ( 'toplevel_page_' . self::PARENT_SLUG !== $hook_suffix ) {
 			return;
@@ -115,11 +75,6 @@ class Wbss_Ai_Crawler_Admin {
 		);
 	}
 
-	/**
-	 * Save crawler settings without leaving the dashboard.
-	 *
-	 * @return void
-	 */
 	public function ajax_save_rules() {
 		if ( ! check_ajax_referer( self::SETTINGS_GROUP . '-options', '_wpnonce', false ) ) {
 			wp_send_json_error(
@@ -146,7 +101,6 @@ class Wbss_Ai_Crawler_Admin {
 			return;
 		}
 
-		// The screen has no master toggle; leave its registered default enabled and unstored.
 		$option_names = array(
 			Wbss_Ai_Crawler_Policies::OPTION,
 			Wbss_Ai_Crawler_Policies::ENABLED_PROVIDERS_OPTION,
@@ -202,7 +156,7 @@ class Wbss_Ai_Crawler_Admin {
 		}
 
 		if ( $failed_options ) {
-			error_log( 'BotSentry could not verify saved AI crawler option(s): ' . implode( ', ', $failed_options ) . '.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Operational persistence failure.
+			error_log( 'BotSentry could not verify saved AI crawler option(s): ' . implode( ', ', $failed_options ) . '.' );
 			wp_send_json_error(
 				array( 'message' => __( 'AI crawler rules could not be stored. Please try again.', 'webfydev-botsentry-security' ) ),
 				500
@@ -215,14 +169,6 @@ class Wbss_Ai_Crawler_Admin {
 		);
 	}
 
-	/**
-	 * Render the live AI Crawler Rules panel (demo design, real form).
-	 *
-	 * Markup mirrors the demo's crawlerView('ai') structure and classes
-	 * so the live screen looks exactly like the demo screen.
-	 *
-	 * @return string HTML fragment.
-	 */
 	public function render_fragment() {
 		$policies     = Wbss_Ai_Crawler_Policies::get_policies();
 		$counts       = Wbss_Ai_Crawler_Policies::get_counts();
@@ -233,9 +179,9 @@ class Wbss_Ai_Crawler_Admin {
 		foreach ( $entries as $entry ) {
 			$group_labels[ $entry['group'] ] = $groups[ $entry['group'] ];
 		}
-		/* translators: 1: visible entry count, 2: total entry count. */
+
 		$showing_text = sprintf( __( 'Showing %1$s of %2$s catalogue entries', 'webfydev-botsentry-security' ), number_format_i18n( $counts['total'] ), number_format_i18n( $counts['total'] ) );
-		/* translators: 1: allowed count, 2: monitored count, 3: blocked count. */
+
 		$policy_counts_text = sprintf( __( 'Allowed %1$s · Monitored %2$s · Blocked %3$s', 'webfydev-botsentry-security' ), number_format_i18n( $counts['allow'] ), number_format_i18n( $counts['monitor'] ), number_format_i18n( $counts['block'] ) );
 
 		ob_start();
@@ -328,14 +274,6 @@ class Wbss_Ai_Crawler_Admin {
 		return ob_get_clean();
 	}
 
-	/**
-	 * Render one provider card in the exact demo card design.
-	 *
-	 * @param array<string,mixed> $entry Catalogue entry.
-	 * @param string              $action Current effective action.
-	 * @param bool                $enabled Whether the rule is active.
-	 * @return void
-	 */
 	private function render_provider_card( $entry, $action, $enabled ) {
 		$groups             = Wbss_Ai_Crawler_Catalog::get_groups();
 		$group_label        = isset( $groups[ $entry['group'] ] ) ? $groups[ $entry['group'] ] : $entry['group'];
@@ -352,9 +290,9 @@ class Wbss_Ai_Crawler_Admin {
 		}
 		$select_name  = Wbss_Ai_Crawler_Policies::OPTION . '[' . $entry['id'] . ']';
 		$enabled_name = Wbss_Ai_Crawler_Policies::ENABLED_PROVIDERS_OPTION . '[' . $entry['id'] . ']';
-		/* translators: %s: crawler provider name. */
+
 		$action_aria_label = sprintf( __( 'Action for %s', 'webfydev-botsentry-security' ), $entry['name'] );
-		/* translators: %s: crawler provider name. */
+
 		$switch_aria_label = sprintf( __( 'Rule status for %s', 'webfydev-botsentry-security' ), $entry['name'] );
 		?>
 		<article
@@ -421,15 +359,9 @@ class Wbss_Ai_Crawler_Admin {
 		<?php
 	}
 
-	/**
-	 * Render success notices after the Settings API redirect.
-	 *
-	 * @return void
-	 */
 	public function render_notices() {
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only notice flag; no state change.
-		$settings_updated = isset( $_GET['settings-updated'] ) && is_string( $_GET['settings-updated'] ) ? sanitize_text_field( wp_unslash( $_GET['settings-updated'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized here.
-		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		$settings_updated = isset( $_GET['settings-updated'] ) && is_string( $_GET['settings-updated'] ) ? sanitize_text_field( wp_unslash( $_GET['settings-updated'] ) ) : '';
 
 		if ( 'true' === $settings_updated ) {
 			echo '<div class="notice notice-success is-dismissible" id="wbss-notice-saved"><p>' . esc_html__( 'AI crawler rules saved.', 'webfydev-botsentry-security' ) . '</p></div>';

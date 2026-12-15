@@ -1,41 +1,12 @@
 <?php
-/**
- * Search engine crawler catalogue for BotSentry Security.
- *
- * The catalogue is version-controlled, local data. It is loaded on every
- * request, so it must never require a remote call.
- *
- * Safety rules encoded in this data (spec §6.4, §6.5):
- * - Core verified search crawlers (Googlebot, Bingbot, Yahoo Slurp) are
- *   protected and Allowed by default; the simplified UI never blocks them.
- * - A User-Agent string alone is not proof of crawler identity, so the
- *   verification status of every entry is surfaced in the UI.
- * - Non-core entries default to Monitor or Allow; nothing is blocked silently.
- * - There is no catalogue-wide "block everything" action.
- *
- * @package Webfydev\BotSentrySecurity
- */
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/**
- * Local, versioned catalogue of supported search engine and related crawlers.
- */
 class Wbss_Search_Engine_Catalog {
 
-	/**
-	 * Catalogue data version. Bump when signatures or defaults change so
-	 * support can tell which data a site is running.
-	 */
 	const VERSION = '2026.12.14';
 
-	/**
-	 * Provider groups in display order.
-	 *
-	 * @return array<string,string> Group key => translated label.
-	 */
 	public static function get_groups() {
 		return array(
 			'core'           => __( 'Core search engines', 'webfydev-botsentry-security' ),
@@ -46,27 +17,6 @@ class Wbss_Search_Engine_Catalog {
 		);
 	}
 
-	/**
-	 * The full supported search engine catalogue.
-	 *
-	 * Each entry:
-	 * - id:               stable machine-readable ID (never reused).
-	 * - name:             provider display name.
-	 * - group:            key from get_groups().
-	 * - purpose:          short label, e.g. search / link preview / monitoring.
-	 * - description:      one beginner-friendly sentence.
-	 * - why_listed:       "Why is this crawler listed?" explanation.
-	 * - signatures:       exact User-Agent substrings (matched case-insensitively).
-	 * - default_action:   recommended default; 'allow' for protected core entries.
-	 * - protected_core:    true for verified core search crawlers the simplified
-	 *                     UI never blocks.
-	 * - verification:     'verified' (provider-documented), 'community'
-	 *                     (widely observed) or 'uncertain'.
-	 * - reviewed:         ISO date the entry was last reviewed.
-	 * - source_notes:     short reference note for maintainers.
-	 *
-	 * @return array<int,array<string,mixed>> List of catalogue entries.
-	 */
 	public static function get_catalogue() {
 		return array(
 			array(
@@ -296,12 +246,6 @@ class Wbss_Search_Engine_Catalog {
 		);
 	}
 
-	/**
-	 * Get one catalogue entry by ID.
-	 *
-	 * @param string $provider_id Provider ID.
-	 * @return array<string,mixed>|null Entry or null when unknown.
-	 */
 	public static function get_provider( $provider_id ) {
 		foreach ( self::get_catalogue() as $entry ) {
 			if ( $entry['id'] === $provider_id ) {
@@ -312,21 +256,10 @@ class Wbss_Search_Engine_Catalog {
 		return null;
 	}
 
-	/**
-	 * Whether an ID exists in the catalogue.
-	 *
-	 * @param string $provider_id Provider ID.
-	 * @return bool
-	 */
 	public static function has_provider( $provider_id ) {
 		return null !== self::get_provider( $provider_id );
 	}
 
-	/**
-	 * All catalogue IDs, in catalogue order.
-	 *
-	 * @return string[]
-	 */
 	public static function get_provider_ids() {
 		$ids = array();
 		foreach ( self::get_catalogue() as $entry ) {
@@ -336,13 +269,6 @@ class Wbss_Search_Engine_Catalog {
 		return $ids;
 	}
 
-	/**
-	 * Recommended default policies: protected core search crawlers allow;
-	 * everything else monitors or allows per its safe documented default.
-	 * Nothing is blocked by default.
-	 *
-	 * @return array<string,string> Provider ID => action.
-	 */
 	public static function get_default_policies() {
 		$defaults = array();
 		foreach ( self::get_catalogue() as $entry ) {
@@ -352,11 +278,6 @@ class Wbss_Search_Engine_Catalog {
 		return $defaults;
 	}
 
-	/**
-	 * Catalog entries grouped by group key, preserving catalogue order.
-	 *
-	 * @return array<string,array<int,array<string,mixed>>>
-	 */
 	public static function get_grouped_catalogue() {
 		$grouped = array();
 		foreach ( self::get_groups() as $group => $label ) {

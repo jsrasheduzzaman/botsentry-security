@@ -1,40 +1,12 @@
 <?php
-/**
- * AI crawler catalogue for BotSentry Security.
- *
- * The catalogue is version-controlled, local data. It is loaded on every
- * request, so it must never require a remote call.
- *
- * Safety rules encoded in this data:
- * - `Google-Extended` is an AI training control token, not Googlebot.
- * - `Applebot-Extended` is distinct from standard Applebot.
- * - OpenAI/Anthropic training crawlers are separate entries from their
- *   search and user-triggered fetchers.
- * - Every entry defaults to Monitor; nothing is blocked silently.
- *
- * @package Webfydev\BotSentrySecurity
- */
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/**
- * Local, versioned catalogue of supported AI and data-collection crawlers.
- */
 class Wbss_Ai_Crawler_Catalog {
 
-	/**
-	 * Catalogue data version. Bump when signatures or defaults change so
-	 * support can tell which data a site is running.
-	 */
 	const VERSION = '2026.12.2';
 
-	/**
-	 * Provider groups in display order.
-	 *
-	 * @return array<string,string> Group key => translated label.
-	 */
 	public static function get_groups() {
 		return array(
 			'openai'        => __( 'OpenAI', 'webfydev-botsentry-security' ),
@@ -52,25 +24,6 @@ class Wbss_Ai_Crawler_Catalog {
 		);
 	}
 
-	/**
-	 * The full supported AI crawler catalogue.
-	 *
-	 * Each entry:
-	 * - id:               stable machine-readable ID (never reused).
-	 * - name:             provider display name.
-	 * - group:            key from get_groups().
-	 * - purpose:          short label, e.g. training / search / user-triggered.
-	 * - description:      one beginner-friendly sentence.
-	 * - why_listed:       "Why is this crawler listed?" explanation.
-	 * - signatures:       exact User-Agent substrings (matched case-insensitively).
-	 * - default_action:   recommended default; always 'monitor' for AI crawlers.
-	 * - verification:     'verified' (provider-documented), 'community'
-	 *                     (widely observed) or 'uncertain'.
-	 * - reviewed:         ISO date the entry was last reviewed.
-	 * - source_notes:     short reference note for maintainers.
-	 *
-	 * @return array<int,array<string,mixed>> List of catalogue entries.
-	 */
 	public static function get_catalogue() {
 		return array(
 			array(
@@ -362,12 +315,6 @@ class Wbss_Ai_Crawler_Catalog {
 		);
 	}
 
-	/**
-	 * Get one catalogue entry by ID.
-	 *
-	 * @param string $provider_id Provider ID.
-	 * @return array<string,mixed>|null Entry or null when unknown.
-	 */
 	public static function get_provider( $provider_id ) {
 		foreach ( self::get_catalogue() as $entry ) {
 			if ( $entry['id'] === $provider_id ) {
@@ -378,21 +325,10 @@ class Wbss_Ai_Crawler_Catalog {
 		return null;
 	}
 
-	/**
-	 * Whether an ID exists in the catalogue.
-	 *
-	 * @param string $provider_id Provider ID.
-	 * @return bool
-	 */
 	public static function has_provider( $provider_id ) {
 		return null !== self::get_provider( $provider_id );
 	}
 
-	/**
-	 * All catalogue IDs, in catalogue order.
-	 *
-	 * @return string[]
-	 */
 	public static function get_provider_ids() {
 		$ids = array();
 		foreach ( self::get_catalogue() as $entry ) {
@@ -402,11 +338,6 @@ class Wbss_Ai_Crawler_Catalog {
 		return $ids;
 	}
 
-	/**
-	 * Recommended default policies: every AI provider monitors.
-	 *
-	 * @return array<string,string> Provider ID => action.
-	 */
 	public static function get_default_policies() {
 		$defaults = array();
 		foreach ( self::get_catalogue() as $entry ) {
@@ -416,11 +347,6 @@ class Wbss_Ai_Crawler_Catalog {
 		return $defaults;
 	}
 
-	/**
-	 * Catalog entries grouped by group key, preserving catalogue order.
-	 *
-	 * @return array<string,array<int,array<string,mixed>>>
-	 */
 	public static function get_grouped_catalogue() {
 		$grouped = array();
 		foreach ( self::get_groups() as $group => $label ) {

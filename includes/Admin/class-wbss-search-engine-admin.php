@@ -1,62 +1,20 @@
 <?php
-/**
- * Live Search Engine Rules, rendered inside the BotSentry dashboard at
- * Crawler Management > Search Engine Rules — the same position and design
- * as the AI Crawler Rules panel.
- *
- * The dashboard itself is the demo SPA (assets/js/admin.js). This class
- * prints the real, server-rendered form inside a <template> on the
- * dashboard screen; the admin script clones it into the Search Engine
- * tab. The Settings API options and sanitizers are shared by
- * asynchronous saves.
- *
- * Safety rules (spec §6.4, §6.5):
- * - Core verified search crawlers are protected and Allowed by default;
- *   the simplified UI never offers a Block action for them.
- * - There is no blanket "block all" action; bulk Block requires an
- *   explicit confirmation and skips protected core entries.
- * - Verification status is visible on every card: a User-Agent string
- *   alone is not proof of crawler identity.
- *
- * @package Webfydev\BotSentrySecurity
- */
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/**
- * Registers settings/assets and renders the live Search Engine Rules
- * panel in the dashboard's Search Engine Rules tab.
- */
 class Wbss_Search_Engine_Admin {
 
-	/**
-	 * Dashboard (parent) menu slug.
-	 */
 	const PARENT_SLUG = 'botsentry-security';
 
-	/**
-	 * Settings API group for options.php.
-	 */
 	const SETTINGS_GROUP = 'wbss_search_engine_rules';
 
-	/**
-	 * Register all hooks.
-	 *
-	 * @return void
-	 */
 	public function init() {
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'wp_ajax_wbss_save_search_engine_rules', array( $this, 'ajax_save_rules' ) );
 	}
 
-	/**
-	 * Register the policy options with the Settings API.
-	 *
-	 * @return void
-	 */
 	public function register_settings() {
 		register_setting(
 			self::SETTINGS_GROUP,
@@ -89,13 +47,6 @@ class Wbss_Search_Engine_Admin {
 		);
 	}
 
-	/**
-	 * Enqueue the live-panel behaviour script only on the dashboard,
-	 * after the demo script that mounts the panel.
-	 *
-	 * @param string $hook_suffix Current admin page hook.
-	 * @return void
-	 */
 	public function enqueue_assets( $hook_suffix ) {
 		if ( 'toplevel_page_' . self::PARENT_SLUG !== $hook_suffix ) {
 			return;
@@ -128,15 +79,7 @@ class Wbss_Search_Engine_Admin {
 			)
 		);
 	}
-	/**
-	 * Save search engine settings without leaving the dashboard.
-	 *
-	 * Mirrors the AI crawler handler, including the 0.1.8-class fix:
-	 * update_option() returning false because the value is unchanged is
-	 * treated as success after verifying the stored state.
-	 *
-	 * @return void
-	 */
+
 	public function ajax_save_rules() {
 		if ( ! check_ajax_referer( self::SETTINGS_GROUP . '-options', '_wpnonce', false ) ) {
 			wp_send_json_error(
@@ -163,7 +106,6 @@ class Wbss_Search_Engine_Admin {
 			return;
 		}
 
-		// The screen has no master toggle; leave its registered default enabled and unstored.
 		$option_names = array(
 			Wbss_Search_Engine_Policies::OPTION,
 			Wbss_Search_Engine_Policies::ENABLED_PROVIDERS_OPTION,
@@ -219,7 +161,7 @@ class Wbss_Search_Engine_Admin {
 		}
 
 		if ( $failed_options ) {
-			error_log( 'BotSentry could not verify saved search engine option(s): ' . implode( ', ', $failed_options ) . '.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Operational persistence failure.
+			error_log( 'BotSentry could not verify saved search engine option(s): ' . implode( ', ', $failed_options ) . '.' );
 			wp_send_json_error(
 				array( 'message' => __( 'Search engine rules could not be stored. Please try again.', 'webfydev-botsentry-security' ) ),
 				500
@@ -231,15 +173,7 @@ class Wbss_Search_Engine_Admin {
 			array( 'message' => __( 'Search engine rules saved.', 'webfydev-botsentry-security' ) )
 		);
 	}
-	/**
-	 * Render the live Search Engine Rules panel (demo design, real form).
-	 *
-	 * Markup mirrors the AI Crawler Rules fragment structure and classes
-	 * so both live screens look identical, plus the selection checkbox
-	 * column and verification badges required by the spec.
-	 *
-	 * @return string HTML fragment.
-	 */
+
 	public function render_fragment() {
 		$policies     = Wbss_Search_Engine_Policies::get_policies();
 		$counts       = Wbss_Search_Engine_Policies::get_counts();
@@ -250,9 +184,9 @@ class Wbss_Search_Engine_Admin {
 		foreach ( $entries as $entry ) {
 			$group_labels[ $entry['group'] ] = $groups[ $entry['group'] ];
 		}
-		/* translators: 1: visible entry count, 2: total entry count. */
+
 		$showing_text = sprintf( __( 'Showing %1$s of %2$s catalogue entries', 'webfydev-botsentry-security' ), number_format_i18n( $counts['total'] ), number_format_i18n( $counts['total'] ) );
-		/* translators: 1: allowed count, 2: monitored count, 3: blocked count. */
+
 		$policy_counts_text = sprintf( __( 'Allowed %1$s · Monitored %2$s · Blocked %3$s', 'webfydev-botsentry-security' ), number_format_i18n( $counts['allow'] ), number_format_i18n( $counts['monitor'] ), number_format_i18n( $counts['block'] ) );
 
 		ob_start();
@@ -345,16 +279,7 @@ class Wbss_Search_Engine_Admin {
 		<?php
 		return ob_get_clean();
 	}
-	/**
-	 * Render one provider card in the exact demo card design, plus the
-	 * bulk-selection checkbox and verification badge required by the
-	 * Search Engine Rules spec.
-	 *
-	 * @param array<string,mixed> $entry Catalogue entry.
-	 * @param string              $action Current effective action.
-	 * @param bool                $enabled Whether the rule is active.
-	 * @return void
-	 */
+
 	private function render_provider_card( $entry, $action, $enabled ) {
 		$groups             = Wbss_Search_Engine_Catalog::get_groups();
 		$group_label        = isset( $groups[ $entry['group'] ] ) ? $groups[ $entry['group'] ] : $entry['group'];
@@ -374,11 +299,11 @@ class Wbss_Search_Engine_Admin {
 		$verification_class = 'verified' === $verification ? 'green' : ( 'community' === $verification ? 'neutral' : 'amber' );
 		$select_name  = Wbss_Search_Engine_Policies::OPTION . '[' . $entry['id'] . ']';
 		$enabled_name = Wbss_Search_Engine_Policies::ENABLED_PROVIDERS_OPTION . '[' . $entry['id'] . ']';
-		/* translators: %s: crawler provider name. */
+
 		$action_aria_label = sprintf( __( 'Action for %s', 'webfydev-botsentry-security' ), $entry['name'] );
-		/* translators: %s: crawler provider name. */
+
 		$switch_aria_label = sprintf( __( 'Rule status for %s', 'webfydev-botsentry-security' ), $entry['name'] );
-		/* translators: %s: crawler provider name. */
+
 		$select_aria_label = sprintf( __( 'Select %s for a bulk action', 'webfydev-botsentry-security' ), $entry['name'] );
 		?>
 		<article
@@ -459,15 +384,9 @@ class Wbss_Search_Engine_Admin {
 		<?php
 	}
 
-	/**
-	 * Render success notices after the Settings API redirect.
-	 *
-	 * @return void
-	 */
 	public function render_notices() {
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only notice flag; no state change.
-		$settings_updated = isset( $_GET['settings-updated'] ) && is_string( $_GET['settings-updated'] ) ? sanitize_text_field( wp_unslash( $_GET['settings-updated'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized here.
-		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		$settings_updated = isset( $_GET['settings-updated'] ) && is_string( $_GET['settings-updated'] ) ? sanitize_text_field( wp_unslash( $_GET['settings-updated'] ) ) : '';
 
 		if ( 'true' === $settings_updated ) {
 			echo '<div class="notice notice-success is-dismissible" id="wbss-search-notice-saved"><p>' . esc_html__( 'Search engine rules saved.', 'webfydev-botsentry-security' ) . '</p></div>';
