@@ -34,10 +34,10 @@ Do not rely on this demo to protect a production website. Real security modules 
 BotSentry > AI Crawler Rules is a working Free module:
 
 * Full supported AI crawler catalogue (OpenAI, Anthropic, Google-Extended, Perplexity, Meta, Mistral AI, Applebot-Extended, ByteDance, Common Crawl, Cohere, Amazon and other supported AI/data crawlers) with exact User-Agent signatures, shown in collapsible card details.
-* Provider-level Allow / Monitor / Block controls. Every AI crawler defaults to Monitor; nothing is blocked silently.
+* Provider-level Allow / Monitor / Block controls with purpose-based defaults: search and user-requested fetch crawlers default to Allow, dedicated training crawlers default to Block, and general data crawlers default to Monitor.
 * Search/filter by provider, group, current action and paused status; Select visible; Allow/Monitor/Block selected; Allow all / Monitor all / Block all; Reset to recommended defaults. Blocking actions ask for confirmation.
 * Save policies asynchronously through WordPress admin-ajax and show an accessible success or error message without reloading the page.
-* Live policy counts (allowed / monitored / blocked), a master enable switch, and plain-language "Why is this crawler listed?" notes on every card.
+* Live policy counts (allowed / monitored / blocked), verification badges, a master enable switch, and plain-language "Why is this crawler listed?" notes on every card.
 * Active enforcement: a request whose User-Agent matches a provider set to Block receives a minimal 403 response. Logged-in administrators, wp-admin, REST, AJAX, cron and the login screen are exempt.
 * Google-Extended is treated only as a Google AI training token (never as Googlebot) and Applebot-Extended stays distinct from standard Applebot. A User-Agent alone does not prove crawler identity.
 * Active blocking in this module means the 403 response above; robots.txt directives are generated separately by the Crawler policy & robots.txt module below.
@@ -48,8 +48,8 @@ BotSentry > Crawler Management > Search Engine Rules is a working Free module:
 
 * Full search engine and known crawler catalogue in five groups (core search engines, regional search engines, social preview bots, SEO monitoring crawlers and other known crawlers) with exact User-Agent signatures.
 * Googlebot, Bingbot and Yahoo Slurp are protected core crawlers: they are always allowed, rendered as "Always allowed" with disabled controls, and can never be blocked, paused or removed by this module.
-* Provider-level Allow / Monitor / Block controls with per-provider pause switches. Regional search engines and SEO monitoring crawlers default to Monitor; social preview bots default to Allow.
-* Search/filter by provider, group, current action and paused status; Select all visible; Allow/Monitor/Block selected; Reset to plugin defaults. Blocking actions ask for confirmation.
+* Provider-level Allow / Monitor / Block controls with per-provider pause switches and defaults suited to each crawler: core, visual-search, preview and Seznam search crawlers are allowed; most other regional and auditing crawlers are monitored.
+* Search/filter by provider, group, current action and paused status; change policies individually; reset to plugin defaults. Blocking actions ask for confirmation.
 * Save policies asynchronously through WordPress admin-ajax and show an accessible success or error message without reloading the page.
 * Live policy counts (allowed / monitored / blocked) and verification badges (Verified / Community-reported / Unverified) on every card.
 * Active enforcement: a request whose User-Agent matches a provider set to Block receives a minimal 403 response with `X-Robots-Tag: noindex, nofollow`. Logged-in administrators, wp-admin, REST, AJAX, cron and the login screen are exempt.
@@ -118,7 +118,7 @@ The dashboard previews are the first milestone. AI Crawler Rules, Search Engine 
 * Custom User-Agent Rules are live: rule builder (name, Contains/Exact match, literal signature, Allow/Monitor/Block, optional note) with nonce- and capability-checked admin-post handlers, sanitization/validation including protected-core-crawler rejection, and a preview box (Rule name, Status, Action, Operation with edit, pause/play and delete icons). Active enforcement runs before catalogue policies with safe exemptions.
 
 = 0.2.0 =
-* Search Engine Rules are live: versioned local search engine catalogue (16 providers in 5 groups) with provider Allow / Monitor / Block policies, Settings API sanitization and asynchronous saving, search/filters, bulk actions with confirmation, policy counts, reset to defaults, and active 403 enforcement for blocked providers.
+* Search Engine Rules are live: versioned local search engine catalogue (22 providers in 5 groups) with provider Allow / Monitor / Block policies, Settings API sanitization and asynchronous saving, search/filters, per-provider controls, verification badges, policy counts, reset to defaults, and active 403 enforcement for blocked providers.
 * Googlebot, Bingbot and Yahoo Slurp are protected core crawlers: always allowed, never blockable, in both storage and request enforcement.
 
 = 0.1.9 =

@@ -207,7 +207,7 @@ class Wbss_Ai_Crawler_Admin {
 
 				<div class="bs-info-note">
 					<span class="dashicons dashicons-info-outline" aria-hidden="true"></span>
-					<span><?php esc_html_e( 'Live policies: the switch activates or pauses a rule; the action selector chooses Allow, Monitor or Block. Every AI crawler starts in Monitor. A User-Agent string alone does not prove crawler identity. Google-Extended is an AI training token only — it never blocks Googlebot — and Applebot-Extended stays distinct from standard Applebot.', 'webfydev-botsentry-security' ); ?></span>
+					<span><?php esc_html_e( 'Live policies: the switch activates or pauses a rule; the action selector chooses Allow, Monitor or Block. Search and user-requested fetchers default to Allow, training-only crawlers default to Block, and general data crawlers default to Monitor. Check each verification badge before blocking because a User-Agent string alone does not prove crawler identity. Google-Extended is an AI training token only — it never blocks Googlebot — and Applebot-Extended stays distinct from standard Applebot.', 'webfydev-botsentry-security' ); ?></span>
 				</div>
 
 				<div class="bs-toolbar">
@@ -288,6 +288,9 @@ class Wbss_Ai_Crawler_Admin {
 		if ( ! $enabled ) {
 			$badge_class = 'neutral';
 		}
+		$verification       = isset( $entry['verification'] ) ? $entry['verification'] : 'uncertain';
+		$verification_label = 'verified' === $verification ? __( 'Verified', 'webfydev-botsentry-security' ) : ( 'community' === $verification ? __( 'Community-reported', 'webfydev-botsentry-security' ) : __( 'Unverified', 'webfydev-botsentry-security' ) );
+		$verification_class = 'verified' === $verification ? 'green' : ( 'community' === $verification ? 'neutral' : 'amber' );
 		$select_name  = Wbss_Ai_Crawler_Policies::OPTION . '[' . $entry['id'] . ']';
 		$enabled_name = Wbss_Ai_Crawler_Policies::ENABLED_PROVIDERS_OPTION . '[' . $entry['id'] . ']';
 
@@ -304,7 +307,10 @@ class Wbss_Ai_Crawler_Admin {
 			data-wbss-default="<?php echo esc_attr( $entry['default_action'] ); ?>"
 		>
 			<div class="bs-provider-card-head">
-				<span class="wbss-provider-category"><?php echo esc_html( $display_group_label ); ?></span>
+				<span class="wbss-provider-head-left">
+					<span class="wbss-provider-category"><?php echo esc_html( $display_group_label ); ?></span>
+					<span class="bs-badge bs-badge-<?php echo esc_attr( $verification_class ); ?>" title="<?php echo esc_attr( isset( $entry['source_notes'] ) ? $entry['source_notes'] : '' ); ?>"><?php echo esc_html( $verification_label ); ?></span>
+				</span>
 				<label class="bs-rule-switch">
 					<span class="screen-reader-text" id="wbss-switch-state-<?php echo esc_attr( $entry['id'] ); ?>" data-wbss-switch-state="<?php echo esc_attr( $entry['id'] ); ?>"><?php echo esc_html( $enabled ? __( 'Active', 'webfydev-botsentry-security' ) : __( 'Paused', 'webfydev-botsentry-security' ) ); ?></span>
 					<input type="hidden" name="<?php echo esc_attr( $enabled_name ); ?>" value="0" data-wbss-enabled-hidden="<?php echo esc_attr( $entry['id'] ); ?>">

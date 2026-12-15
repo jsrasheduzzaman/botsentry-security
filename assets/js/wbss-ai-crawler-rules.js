@@ -228,7 +228,7 @@
 	}
 
 	function handleReset() {
-		if (!window.confirm('Reset all AI crawler rules to their recommended defaults (Monitor), reactivate paused rules, and clear the search and filters?')) {
+		if (!window.confirm('Reset all AI crawler rules to their purpose-based defaults, reactivate paused rules, and clear the search and filters?')) {
 			return;
 		}
 		getCards().forEach(function (card) {

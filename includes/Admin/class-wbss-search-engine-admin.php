@@ -70,10 +70,6 @@ class Wbss_Search_Engine_Admin {
 					'saved'       => __( 'Search engine rules saved.', 'webfydev-botsentry-security' ),
 					'dirty'       => __( 'Unsaved changes — press “Save search engine rules”.', 'webfydev-botsentry-security' ),
 					'error'       => __( 'Could not save search engine rules. Please try again.', 'webfydev-botsentry-security' ),
-					'noSelection' => __( 'Select at least one crawler first.', 'webfydev-botsentry-security' ),
-					'noneBlocked' => __( 'No non-core crawlers are selected to block.', 'webfydev-botsentry-security' ),
-					'bulkApplied' => __( 'Bulk action applied to the selected crawlers. Remember to save.', 'webfydev-botsentry-security' ),
-					'blockConfirm' => __( 'Block every selected search crawler? Requests from those User-Agent strings will receive a 403 response. Core search engines (Google, Bing, Yahoo) can never be blocked here.', 'webfydev-botsentry-security' ),
 					'resetConfirm' => __( 'Reset all search engine rules to the plugin defaults and save?', 'webfydev-botsentry-security' ),
 				),
 			)
@@ -212,7 +208,7 @@ class Wbss_Search_Engine_Admin {
 
 				<div class="bs-info-note">
 					<span class="dashicons dashicons-info-outline" aria-hidden="true"></span>
-					<span><?php esc_html_e( 'A User-Agent string alone does not prove crawler identity — check the verification badge on each card before blocking. Blocking search crawlers can reduce your search visibility, so there is no blanket “block everything” action; protected core crawlers can never be blocked here.', 'webfydev-botsentry-security' ); ?></span>
+					<span><?php esc_html_e( 'A User-Agent string alone does not prove crawler identity — check the verification badge on each card before blocking. Blocking search crawlers can reduce your search visibility; protected core crawlers can never be blocked here.', 'webfydev-botsentry-security' ); ?></span>
 				</div>
 
 				<div class="bs-toolbar">
@@ -245,16 +241,6 @@ class Wbss_Search_Engine_Admin {
 						<?php esc_html_e( 'Reset defaults', 'webfydev-botsentry-security' ); ?>
 					</button>
 				</div>
-				<div class="bs-bulkbar">
-					<label class="bs-select-all-label"><span class="bs-select-box"><input type="checkbox" id="wbss-search-select-all" data-wbss-search-select-all><span aria-hidden="true"></span></span><span><?php esc_html_e( 'Select all visible', 'webfydev-botsentry-security' ); ?></span></label>
-					<div>
-						<span class="bs-selected-count" id="wbss-search-selection-count" role="status" aria-live="polite"></span>
-						<button type="button" class="bs-small-button" data-wbss-search-bulk="allow"><?php esc_html_e( 'Allow selected', 'webfydev-botsentry-security' ); ?></button>
-						<button type="button" class="bs-small-button" data-wbss-search-bulk="monitor"><?php esc_html_e( 'Monitor selected', 'webfydev-botsentry-security' ); ?></button>
-						<button type="button" class="bs-small-button bs-danger-outline" data-wbss-search-bulk="block"><?php esc_html_e( 'Block selected', 'webfydev-botsentry-security' ); ?></button>
-					</div>
-				</div>
-
 				<div class="bs-crawler-grid" id="wbss-search-card-grid">
 					<?php foreach ( $entries as $entry ) : ?>
 						<?php $this->render_provider_card( $entry, $policies[ $entry['id'] ], ! empty( $enabled_map[ $entry['id'] ] ) ); ?>
@@ -304,7 +290,6 @@ class Wbss_Search_Engine_Admin {
 
 		$switch_aria_label = sprintf( __( 'Rule status for %s', 'webfydev-botsentry-security' ), $entry['name'] );
 
-		$select_aria_label = sprintf( __( 'Select %s for a bulk action', 'webfydev-botsentry-security' ), $entry['name'] );
 		?>
 		<article
 			class="bs-provider-card<?php echo $protected ? ' is-protected' : ''; ?>"
@@ -318,8 +303,7 @@ class Wbss_Search_Engine_Admin {
 			data-wbss-search-agents-text="<?php echo esc_attr( strtolower( implode( ' ', $entry['signatures'] ) ) ); ?>"
 		>
 			<div class="bs-provider-card-head">
-				<span class="wbss-search-head-left">
-					<label class="bs-select-box"><input type="checkbox" class="wbss-search-select" data-wbss-search-select="<?php echo esc_attr( $entry['id'] ); ?>" aria-label="<?php echo esc_attr( $select_aria_label ); ?>"<?php disabled( $protected ); ?>><span aria-hidden="true"></span></label>
+				<span class="wbss-provider-head-left">
 					<span class="wbss-provider-category"><?php echo esc_html( $group_label ); ?></span>
 					<span class="bs-badge bs-badge-<?php echo esc_attr( $verification_class ); ?>" title="<?php echo esc_attr( isset( $entry['source_notes'] ) ? $entry['source_notes'] : '' ); ?>"><?php echo esc_html( $verification_label ); ?></span>
 				</span>

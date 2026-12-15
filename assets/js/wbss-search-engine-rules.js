@@ -39,13 +39,6 @@
 		return card.getAttribute('data-wbss-search-protected') === '1';
 	}
 
-	function getSelectedCards() {
-		return getCards().filter(function (card) {
-			var select = card.querySelector('.wbss-search-select');
-			return select && select.checked;
-		});
-	}
-
 	function setBadge(card, action, enabled) {
 		var badge = card.querySelector('[data-wbss-search-status-for]');
 		if (!badge || isProtectedCard(card)) {
@@ -111,47 +104,6 @@
 		if (el) {
 			el.textContent = 'Showing ' + getVisibleCards().length + ' of ' + getCards().length + ' catalogue entries';
 		}
-	}
-
-	function updateSelectionCount() {
-		var el = document.getElementById('wbss-search-selection-count');
-		var count = getSelectedCards().length;
-		if (el) {
-			el.textContent = count ? count + ' selected' : '';
-		}
-		var bulkAllow = document.querySelector('[data-wbss-search-bulk="allow"]');
-		var bulkMonitor = document.querySelector('[data-wbss-search-bulk="monitor"]');
-		var bulkBlock = document.querySelector('[data-wbss-search-bulk="block"]');
-		var selectable = getSelectedCards().filter(function (card) {
-			return !isProtectedCard(card);
-		}).length;
-		if (bulkAllow) {
-			bulkAllow.disabled = count === 0;
-		}
-		if (bulkMonitor) {
-			bulkMonitor.disabled = count === 0;
-		}
-		if (bulkBlock) {
-			bulkBlock.disabled = selectable === 0;
-			bulkBlock.title = selectable === 0 ? getMessage('noneBlocked', 'No non-core crawlers are selected to block.') : '';
-		}
-	}
-
-	function syncSelectAll() {
-		var master = document.getElementById('wbss-search-select-all');
-		if (!master) {
-			return;
-		}
-		var visible = getVisibleCards().filter(function (card) {
-			return !isProtectedCard(card);
-		});
-		var selectedVisible = visible.filter(function (card) {
-			var select = card.querySelector('.wbss-search-select');
-			return select && select.checked;
-		}).length;
-		master.checked = visible.length > 0 && selectedVisible === visible.length;
-		master.indeterminate = selectedVisible > 0 && selectedVisible < visible.length;
-		master.disabled = visible.length === 0;
 	}
 
 	function markDirty() {
@@ -250,52 +202,6 @@
 			empty.hidden = visibleCount !== 0;
 		}
 		updateVisibleCount();
-		syncSelectAll();
-	}
-
-	function handleBulk(action) {
-		var form = getForm();
-		var cards = getSelectedCards();
-		if (!form || !cards.length || (action !== 'allow' && action !== 'monitor' && action !== 'block')) {
-			return;
-		}
-
-		if (action === 'block' && !window.confirm(getMessage('blockConfirm', 'Block every selected search crawler? Requests from those User-Agent strings will receive a 403 response. Core search engines (Google, Bing, Yahoo) can never be blocked here.'))) {
-			return;
-		}
-
-		var applied = 0;
-		cards.forEach(function (card) {
-			if (isProtectedCard(card)) {
-				return;
-			}
-			applyActionToCard(card, action);
-			var select = card.querySelector('.wbss-search-select');
-			if (select) {
-				select.checked = false;
-			}
-			applied += 1;
-		});
-
-		if (!applied) {
-			var status = document.getElementById('wbss-search-save-status');
-			if (status) {
-				status.className = '';
-				status.textContent = getMessage('noneBlocked', 'No non-core crawlers are selected to block.');
-			}
-			updateSelectionCount();
-			return;
-		}
-
-		updateCounts();
-		applyFilters();
-		updateSelectionCount();
-		markDirty();
-		if (typeof form.requestSubmit === 'function') {
-			form.requestSubmit();
-		} else {
-			saveForm(form);
-		}
 	}
 
 	function handleReset() {
@@ -310,10 +216,6 @@
 			var toggle = card.querySelector('.wbss-search-enabled');
 			if (toggle && !isProtectedCard(card)) {
 				toggle.checked = true;
-			}
-			var select = card.querySelector('.wbss-search-select');
-			if (select) {
-				select.checked = false;
 			}
 			if (isProtectedCard(card)) {
 				return;
@@ -345,7 +247,6 @@
 		}
 		updateCounts();
 		applyFilters();
-		updateSelectionCount();
 		markDirty();
 		if (typeof form.requestSubmit === 'function') {
 			form.requestSubmit();
@@ -392,7 +293,6 @@
 		holder.replaceChildren(template.content.cloneNode(true));
 		updateCounts();
 		applyFilters();
-		updateSelectionCount();
 	}
 
 	// Mounted by the demo dashboard after it renders the Search Engine tab,
@@ -413,32 +313,11 @@
 			return;
 		}
 
-		if (target.id === 'wbss-search-select-all') {
-			getVisibleCards().forEach(function (card) {
-				if (isProtectedCard(card)) {
-					return;
-				}
-				var select = card.querySelector('.wbss-search-select');
-				if (select) {
-					select.checked = target.checked;
-				}
-			});
-			updateSelectionCount();
-			syncSelectAll();
-			return;
-		}
-
 		if (target.classList.contains('wbss-search-enabled')) {
 			var switchCard = target.closest('.bs-provider-card');
 			if (switchCard) {
 				syncSwitch(switchCard);
 			}
-			return;
-		}
-
-		if (target.classList.contains('wbss-search-select')) {
-			updateSelectionCount();
-			syncSelectAll();
 			return;
 		}
 
@@ -458,17 +337,11 @@
 			applyActionToCard(card, target.value);
 			updateCounts();
 			applyFilters();
-			updateSelectionCount();
 			markDirty();
 		}
 	});
 
 	document.addEventListener('click', function (event) {
-		var bulk = event.target.closest('[data-wbss-search-bulk]');
-		if (bulk) {
-			handleBulk(bulk.getAttribute('data-wbss-search-bulk'));
-			return;
-		}
 		if (event.target.closest('#wbss-search-reset-defaults')) {
 			handleReset();
 		}
