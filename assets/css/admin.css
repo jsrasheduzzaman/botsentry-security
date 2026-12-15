@@ -601,3 +601,9 @@ select.bs-action-select.wbss-card-action:disabled { background-color:#f6f8fb; co
   .botsentry-app .bs-bandwidth-highlight { grid-template-columns:1fr 1fr; }
   .botsentry-app .bs-chart-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+/* Search Engine Rules live panel (mirrors the AI Crawler Rules panel). */
+.wbss-search-head-left { display:flex; align-items:center; gap:7px; min-width:0; flex:1 1 auto; }
+#wbss-search-save-status.wbss-save-status-success { color:#278257; font-weight:600; }
+#wbss-search-save-status.wbss-save-status-success::before { content:"\f147"; display:inline-block; margin-right:4px; font:normal 16px/1 dashicons; vertical-align:middle; }
+#wbss-search-save-status.wbss-save-status-error { color:#b34e56; font-weight:600; }
+#wbss-search-save-status.wbss-save-status-saving { color:#6f7e91; }

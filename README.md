@@ -1,6 +1,6 @@
 # BotSentry Security — Free UI Demo
 
-**Version:** 0.1.9
+**Version:** 0.2.0
 **Plugin directory:** `webfydev-botsentry-security/`  
 **Main file:** `botsentry-security.php`
 
@@ -16,9 +16,11 @@ Developer rule: do not remove a **(Soon)** label until the corresponding feature
 
 ## Demo safety boundary
 
-This is **not a working security plugin yet** (except AI Crawler Rules, below). The demo dashboard does not inspect or block requests, modify `robots.txt`, verify crawlers, apply rate limits, scan files, generate 2FA secrets or QR codes, change the login URL, revoke real sessions, change XML-RPC behaviour, apply security headers, disable the file editor, or persist settings. The interface displays a persistent Demo Mode notice and labels all metrics and activity as sample data.
+This is **not a working security plugin yet** (except AI Crawler Rules and Search Engine Rules, below). The demo dashboard does not inspect or block requests, modify `robots.txt`, verify crawlers, apply rate limits, scan files, generate 2FA secrets or QR codes, change the login URL, revoke real sessions, change XML-RPC behaviour, apply security headers, disable the file editor, or persist settings. The interface displays a persistent Demo Mode notice and labels all metrics and activity as sample data.
 
 **AI Crawler Rules (live since 0.1.6):** at its original demo position — `BotSentry > Crawler Management > AI Crawler Rules` tab, with the demo's exact card design — a server-rendered form (`includes/Admin/class-wbss-ai-crawler-admin.php`, delivered in a `<template>` and mounted into the tab) backed by a versioned local catalogue (`includes/Catalog/class-wbss-ai-crawler-catalog.php`) and Settings API storage (`includes/Policies/class-wbss-ai-crawler-policies.php`). Search, category, action and paused filters work together; saving is asynchronous and confirms success without reloading. Providers default to Monitor. Requests whose User-Agent matches a provider set to Block receive a minimal 403 (`includes/Request/class-wbss-ai-crawler-enforcement.php`), with administrator/wp-admin/REST/AJAX/cron/login exemptions. `robots.txt` directive generation is not implemented yet.
+
+**Search Engine Rules (live since 0.2.0):** at its original demo position — `BotSentry > Crawler Management > Search Engine Rules` tab — the same vertical-slice pattern: a versioned local catalogue (`includes/Catalog/class-wbss-search-engine-catalog.php`, 16 providers in 5 groups), Settings API storage (`includes/Policies/class-wbss-search-engine-policies.php`), asynchronous saving (`includes/Admin/class-wbss-search-engine-admin.php`) and 403 enforcement (`includes/Request/class-wbss-search-engine-enforcement.php`). Googlebot, Bingbot and Yahoo Slurp are protected core crawlers that are forced to Allow in both storage and enforcement and can never be blocked.
 
 ## Screens included
 

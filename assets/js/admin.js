@@ -375,8 +375,8 @@
 
 	function moduleLayout(tabs, current, dataName, ariaLabel, content) {
 		var tabMarkup = tabs.map(function (tab) {
-			var isLiveAiCrawlerTab = dataName === 'crawler-tab' && tab[0] === 'ai';
-			return '<button type="button" class="bs-settings-tab ' + (current === tab[0] ? 'is-active' : '') + '" data-' + dataName + '="' + tab[0] + '">' + tab[1] + (isLiveAiCrawlerTab ? '' : ' ' + soonTag()) + '</button>';
+			var isLiveCrawlerTab = dataName === 'crawler-tab' && (tab[0] === 'ai' || tab[0] === 'search');
+			return '<button type="button" class="bs-settings-tab ' + (current === tab[0] ? 'is-active' : '') + '" data-' + dataName + '="' + tab[0] + '">' + tab[1] + (isLiveCrawlerTab ? '' : ' ' + soonTag()) + '</button>';
 		}).join('');
 		return '<div class="bs-settings-layout bs-module-layout"><nav class="bs-settings-nav" aria-label="' + escapeHtml(ariaLabel) + '">' + tabMarkup + '</nav><div class="bs-settings-content">' + content + '</div></div>';
 	}
@@ -390,9 +390,18 @@
 			'<div class="bs-tip bs-tip-compact"><span>' + icon('dashicons-shield-alt') + '</span><div><strong>Protect legitimate search traffic</strong><p>Core search engines stay allowed by default. Review the impact before blocking regional search, social preview or SEO crawlers.</p></div></div>';
 	}
 
+	function searchEngineRulesLiveView() {
+		// The live, server-rendered Search Engine Rules form is printed by
+		// PHP inside #wbss-search-engine-template on this dashboard screen
+		// and cloned into this exact demo position by
+		// window.wbssMountSearchEngineRules (wbss-search-engine-rules.js).
+		return '<div id="bs-search-engine-live"></div>' +
+			'<div class="bs-tip bs-tip-compact"><span>' + icon('dashicons-shield-alt') + '</span><div><strong>Core search engines stay protected</strong><p>Googlebot, Bingbot and Yahoo Slurp are always allowed and can never be blocked from this panel.</p></div></div>';
+	}
+
 	function crawlerManagementView() {
 		var tabs = [['ai', 'AI Crawler Rules'], ['search', 'Search Engine Rules'], ['custom', 'Custom User-Agent'], ['robots', 'robots.txt']];
-		var content = state.crawlerTab === 'ai' ? aiCrawlerRulesLiveView() : state.crawlerTab === 'search' ? crawlerView('search') : state.crawlerTab === 'custom' ? customUserAgentView() : crawlerSettings();
+		var content = state.crawlerTab === 'ai' ? aiCrawlerRulesLiveView() : state.crawlerTab === 'search' ? searchEngineRulesLiveView() : state.crawlerTab === 'custom' ? customUserAgentView() : crawlerSettings();
 		return pageHeader('CRAWLER MANAGEMENT', 'Crawler Management', 'Manage AI crawlers, search engines, custom bot rules and robots.txt policies. All standard crawler controls are Free.') + moduleLayout(tabs, state.crawlerTab, 'crawler-tab', 'Crawler management sections', content);
 	}
 
@@ -786,6 +795,9 @@
 		if (state.view === 'upgrade') main.innerHTML = upgradeView();
 		if (state.view === 'crawlers' && state.crawlerTab === 'ai' && window.wbssMountAiCrawlerRules) {
 			window.wbssMountAiCrawlerRules();
+		}
+		if (state.view === 'crawlers' && state.crawlerTab === 'search' && window.wbssMountSearchEngineRules) {
+			window.wbssMountSearchEngineRules();
 		}
 		renderToast();
 	}

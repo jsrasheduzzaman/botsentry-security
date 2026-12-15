@@ -1168,3 +1168,16 @@ The showcase must include these planned Pro capabilities, each clearly marked `(
 - Advanced Reports, Alerts/Webhooks and Priority Support.
 
 Never imply that planned features are active. Purchase/checkout controls remain disabled or labelled `(Soon)` until a real billing and license service is implemented.
+
+
+## Search Engine Rules implementation update — v0.2.0
+
+The Search Engine Rules tab is live at `BotSentry > Crawler Management > Search Engine Rules`, implemented with the same vertical-slice pattern as the AI Crawler Rules module:
+
+- **Catalogue:** `includes/Catalog/class-wbss-search-engine-catalog.php` — a versioned, local catalogue of 16 providers in 5 groups (core search engines, regional and alternative search engines, social preview crawlers, SEO/uptime/monitoring tools, other known crawlers). Each entry carries an id, name, group, description, User-Agent signatures and a `protected_core` flag for Googlebot, Bingbot and Yahoo Slurp.
+- **Storage:** `includes/Policies/class-wbss-search-engine-policies.php` — Settings API storage under the options `wbss_search_engine_policies` and `wbss_search_engine_providers_enabled`. Sanitizers force protected core crawlers to `allow` in storage and force them active in the enabled map, and drop unknown provider ids, so a crafted POST can never block a protected crawler.
+- **Enforcement:** `includes/Request/class-wbss-search-engine-enforcement.php` — hooks `init` at priority 0, matches the request User-Agent case-insensitively against the saved Block policies of active providers, and returns a minimal 403 with `X-Robots-Tag: noindex, nofollow` and `X-Wbss-Search-Engine: blocked` headers. Exemptions mirror the AI crawler module: wp-admin, logged-in administrators, REST, AJAX, cron, CLI and the login page. Paused providers never act. The module is inert until the master flag `wbss_search_engine_rules_enabled` is set to `1`.
+- **Admin UI:** `includes/Admin/class-wbss-search-engine-admin.php` plus `assets/js/wbss-search-engine-rules.js` and `assets/css/wbss-search-engine-rules.css` — server-rendered fragment mounted into the tab, asynchronous save via the `wbss-save-search-engine-rules` AJAX action (nonce-checked, capability-checked), live search and group/action/paused filters, select-all-visible with indeterminate state, bulk Allow/Monitor/Block with confirmation for blocking, policy counts, and reset to catalogue defaults.
+- **Verified behaviour (v0.2.0 QA):** blocked-provider User-Agents receive the 403 live over HTTPS; protected core crawlers are never blocked even when a crafted request attempts to set them to Block; unknown provider ids are dropped; option state restores cleanly after tests.
+
+User-Agent matching is identity-by-string only, per the safety rules above: it stops naive clients, not spoofed ones, and is not a substitute for verification via official IP ranges (see section 6.5).

@@ -3,11 +3,11 @@ Contributors: botsentry
 Tags: security, bot protection, firewall, crawler, malware scanner
 Requires at least: 6.2
 Requires PHP: 7.4
-Stable tag: 0.1.9
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-An interactive user-interface demo for a beginner-friendly WordPress anti-bot and security plugin, plus a live AI Crawler Rules module (BotSentry > AI Crawler Rules) with provider Allow / Monitor / Block policies and active 403 enforcement for blocked crawlers. Other planned modules are marked (Soon) and require development and testing.
+An interactive user-interface demo for a beginner-friendly WordPress anti-bot and security plugin, plus two live Free modules — AI Crawler Rules and Search Engine Rules (BotSentry > Crawler Management) — with provider Allow / Monitor / Block policies and active 403 enforcement for blocked crawlers. Other planned modules are marked (Soon) and require development and testing.
 
 == IMPORTANT: DEMO ONLY ==
 
@@ -42,6 +42,19 @@ BotSentry > AI Crawler Rules is a working Free module:
 * Google-Extended is treated only as a Google AI training token (never as Googlebot) and Applebot-Extended stays distinct from standard Applebot. A User-Agent alone does not prove crawler identity.
 * robots.txt directive generation is not included yet; active blocking in this module means the 403 response above, not a robots.txt rule.
 
+== Search Engine Rules (live) ==
+
+BotSentry > Crawler Management > Search Engine Rules is a working Free module:
+
+* Full search engine and known crawler catalogue in five groups (core search engines, regional search engines, social preview bots, SEO monitoring crawlers and other known crawlers) with exact User-Agent signatures.
+* Googlebot, Bingbot and Yahoo Slurp are protected core crawlers: they are always allowed, rendered as "Always allowed" with disabled controls, and can never be blocked, paused or removed by this module.
+* Provider-level Allow / Monitor / Block controls with per-provider pause switches. Regional search engines and SEO monitoring crawlers default to Monitor; social preview bots default to Allow.
+* Search/filter by provider, group, current action and paused status; Select all visible; Allow/Monitor/Block selected; Reset to plugin defaults. Blocking actions ask for confirmation.
+* Save policies asynchronously through WordPress admin-ajax and show an accessible success or error message without reloading the page.
+* Live policy counts (allowed / monitored / blocked) and verification badges (Verified / Community-reported / Unverified) on every card.
+* Active enforcement: a request whose User-Agent matches a provider set to Block receives a minimal 403 response with `X-Robots-Tag: noindex, nofollow`. Logged-in administrators, wp-admin, REST, AJAX, cron and the login screen are exempt.
+* A User-Agent alone does not prove crawler identity; check the verification badge before blocking. robots.txt directive generation is not included yet.
+
 == Description ==
 
 The demo Overview includes responsive trend charts, crawler breakdowns and an estimated bandwidth-saved report using sample data. Crawler policies use provider cards with accessible switches and bulk-selection controls. No real security enforcement is active in this demo.
@@ -70,9 +83,13 @@ All values are sample/demo values. Buttons and controls demonstrate the intended
 
 == Development roadmap ==
 
-The dashboard previews are the first milestone. AI Crawler Rules are live; other features marked (Soon) are planned but not implemented yet. Real functionality will be implemented incrementally, including login security (TOTP 2FA and custom login URL), WordPress hardening and request-protection modules. Each module must have automated tests, compatibility checks, safe defaults, and a recovery path before being enabled for production use.
+The dashboard previews are the first milestone. AI Crawler Rules and Search Engine Rules are live; other features marked (Soon) are planned but not implemented yet. Real functionality will be implemented incrementally, including login security (TOTP 2FA and custom login URL), WordPress hardening and request-protection modules. Each module must have automated tests, compatibility checks, safe defaults, and a recovery path before being enabled for production use.
 
 == Changelog ==
+
+= 0.2.0 =
+* Search Engine Rules are live: versioned local search engine catalogue (16 providers in 5 groups) with provider Allow / Monitor / Block policies, Settings API sanitization and asynchronous saving, search/filters, bulk actions with confirmation, policy counts, reset to defaults, and active 403 enforcement for blocked providers.
+* Googlebot, Bingbot and Yahoo Slurp are protected core crawlers: always allowed, never blockable, in both storage and request enforcement.
 
 = 0.1.9 =
 * Fix AJAX save failures caused by attempting to update the default-on master flag when it has no stored option.
