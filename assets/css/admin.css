@@ -608,7 +608,11 @@ select.bs-action-select.wbss-card-action:disabled,select.bs-action-select.wbss-s
 #wbss-search-save-status.wbss-save-status-error { color:#b34e56; font-weight:600; }
 #wbss-search-save-status.wbss-save-status-saving { color:#6f7e91; }
 .botsentry-app .wbss-rules-table-wrap { margin-top:14px; }
-.botsentry-app .wbss-rule-operation { display:flex; gap:6px; align-items:center; }
+.botsentry-app #wbss-custom-rules-table { min-width:620px; }
+.botsentry-app #wbss-custom-rules-table .wbss-rule-operation-column { width:112px; min-width:112px; text-align:right; }
+.botsentry-app #wbss-custom-rules-table th:last-child,
+.botsentry-app #wbss-custom-rules-table td:last-child { padding-right:12px; }
+.botsentry-app .wbss-rule-operation { display:flex; gap:6px; align-items:center; justify-content:flex-end; }
 .botsentry-app .wbss-operation-form { display:inline-flex; margin:0; }
 .botsentry-app .wbss-operation-button { display:inline-flex; align-items:center; justify-content:center; min-width:28px; min-height:28px; padding:4px; }
 .botsentry-app .wbss-operation-button .dashicons { width:16px; height:16px; font-size:16px; margin:0; }
@@ -620,3 +624,16 @@ select.bs-action-select.wbss-card-action:disabled,select.bs-action-select.wbss-s
 #wbss-robots-save-status.wbss-save-status-success::before { content:"\f147"; display:inline-block; margin-right:4px; font:normal 16px/1 dashicons; vertical-align:middle; }
 #wbss-robots-save-status.wbss-save-status-error { color:#b34e56; font-weight:600; }
 #wbss-robots-save-status.wbss-save-status-saving { color:#6f7e91; }
+.wbss-ua-edit-overlay[hidden] { display:none; }
+.botsentry-app .wbss-ua-edit-dialog { width:min(680px,calc(100vw - 32px)); max-height:calc(100vh - 40px); overflow-y:auto; }
+.botsentry-app .wbss-ua-edit-dialog .bs-custom-rule-form { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:16px; }
+.botsentry-app .wbss-ua-edit-actions { margin-top:17px; }
+.botsentry-app .wbss-ua-edit-status { min-height:18px; margin:9px 0 0; color:#278257; font-size:11px; }
+.botsentry-app .wbss-ua-edit-status.is-error,.botsentry-app #wbss-ua-save-status.is-error { color:#b34e56; font-weight:600; }
+.botsentry-app .wbss-ua-edit-status.is-success,.botsentry-app #wbss-ua-save-status.is-success { color:#278257; font-weight:600; }
+.botsentry-app [data-wbss-safety-detail] { overflow-wrap:anywhere; }
+.botsentry-app .bs-check-icon.warning { background:#fff5df; color:#b57a13; }
+.botsentry-app .bs-check-icon.failed { background:#fff0f1; color:#b34e56; }
+@media (max-width:520px) {
+	.botsentry-app .wbss-ua-edit-dialog .bs-custom-rule-form { grid-template-columns:1fr; }
+}

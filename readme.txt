@@ -34,7 +34,7 @@ Do not rely on this demo to protect a production website. Real security modules 
 BotSentry > AI Crawler Rules is a working Free module:
 
 * Full supported AI crawler catalogue (OpenAI, Anthropic, Google-Extended, Perplexity, Meta, Mistral AI, Applebot-Extended, ByteDance, Common Crawl, Cohere, Amazon and other supported AI/data crawlers) with exact User-Agent signatures, shown in collapsible card details.
-* Provider-level Allow / Monitor / Block controls with purpose-based defaults: search and user-requested fetch crawlers default to Allow, dedicated training crawlers default to Block, and general data crawlers default to Monitor.
+* Provider-level Allow / Monitor / Block controls across 27 entries, with purpose-based defaults: search and user-requested fetch crawlers default to Allow, dedicated training crawlers default to Block, and general data crawlers default to Monitor.
 * Search/filter by provider, group, current action and paused status; Select visible; Allow/Monitor/Block selected; Allow all / Monitor all / Block all; Reset to recommended defaults. Blocking actions ask for confirmation.
 * Save policies asynchronously through WordPress admin-ajax and show an accessible success or error message without reloading the page.
 * Live policy counts (allowed / monitored / blocked), verification badges, a master enable switch, and plain-language "Why is this crawler listed?" notes on every card.
@@ -46,10 +46,10 @@ BotSentry > AI Crawler Rules is a working Free module:
 
 BotSentry > Crawler Management > Search Engine Rules is a working Free module:
 
-* Full search engine and known crawler catalogue in five groups (core search engines, regional search engines, social preview bots, SEO monitoring crawlers and other known crawlers) with exact User-Agent signatures.
+* A 30-entry search engine and known-crawler catalogue in five groups (core search engines, regional search engines, social preview bots, SEO monitoring crawlers and other known crawlers) with exact User-Agent signatures, including additional Google fetchers and specialized crawlers.
 * Googlebot, Bingbot and Yahoo Slurp are protected core crawlers: they are always allowed, rendered as "Always allowed" with disabled controls, and can never be blocked, paused or removed by this module.
 * Provider-level Allow / Monitor / Block controls with per-provider pause switches and defaults suited to each crawler: core, visual-search, preview and Seznam search crawlers are allowed; most other regional and auditing crawlers are monitored.
-* Search/filter by provider, group, current action and paused status; change policies individually; reset to plugin defaults. Blocking actions ask for confirmation.
+* Search/filter by provider, group, current action and paused status; change policies individually or use Allow all / Monitor all / Block all; reset to plugin defaults. Bulk changes require saving, and blocking actions ask for confirmation.
 * Save policies asynchronously through WordPress admin-ajax and show an accessible success or error message without reloading the page.
 * Live policy counts (allowed / monitored / blocked) and verification badges (Verified / Community-reported / Unverified) on every card.
 * Active enforcement: a request whose User-Agent matches a provider set to Block receives a minimal 403 response with `X-Robots-Tag: noindex, nofollow`. Logged-in administrators, wp-admin, REST, AJAX, cron and the login screen are exempt.
@@ -60,8 +60,9 @@ BotSentry > Crawler Management > Search Engine Rules is a working Free module:
 BotSentry > Crawler Management > Custom User-Agent is a working Free module in the demo's original tab and design:
 
 * Rule builder with rule name, match type (Contains / Exact), literal User-Agent signature, Allow / Monitor / Block action and an optional note. Matching is literal text only — no regular expressions, PHP, shell commands or executable code are accepted.
-* Added rules appear in a preview box with Rule name, Status, Action and Operation columns. Operation provides edit, pause/play and delete icon actions.
-* Every add, edit, pause/resume and delete is capability-checked (`manage_options`) and nonce-verified, then validated and sanitized before storage. Empty or over-broad signatures are rejected.
+* Added rules appear in a table with Rule name, Status, Action, Operation and Match type columns. Edit opens a dialog; adding and editing save asynchronously without reloading. Pause/play and delete remain available from the Operation column.
+* The live safety checklist validates signature length and broad prefixes, previews overlaps with catalogue and enabled custom rules, protects core search crawlers, and explains the confirmation required for Block actions.
+* Every add/edit AJAX request and pause/resume/delete action is capability-checked (`manage_options`) and nonce-verified, then validated and sanitized before storage. Empty, over-broad and protected-crawler-overlapping signatures are rejected.
 * Custom rules can never override protected core search crawlers: signatures mentioning Googlebot, Bingbot, DuckDuckBot or Yahoo Slurp are rejected and skipped during enforcement.
 * Active enforcement runs before catalogue rules: Block returns a minimal 403, an explicit Allow wins over catalogue Block policies for that request, and Monitor records the match without overriding catalogue policies. Paused rules never act.
 
@@ -110,6 +111,8 @@ The dashboard previews are the first milestone. AI Crawler Rules, Search Engine 
 
 = 1.1.0 =
 * Crawler policy & robots.txt is live: a robots.txt integration layer generated from the existing AI-Crawler, Search-Engine and Custom-UA policy catalogues. Master switch off by default; when enabled, the WordPress `robots_txt` filter appends a clearly delimited `# BEGIN BotSentry … # END BotSentry` block containing Disallow/Allow directives for providers explicitly set to Block (and Allow directives only when the "include Allow directives" switch is on). Protected core crawlers (Googlebot, Bingbot, DuckDuckBot, Slurp, Yahoo Slurp) can never be Disallowed; agents already present in WordPress/other-filter robots.txt output are skipped; the block is suppressed when Site Visibility discourages search engines (`blog_public = 0`). Live at BotSentry > Crawler Management > robots.txt and Settings > Crawler, with preview, save and reset actions behind nonce- and capability-checked AJAX handlers.
+* Expanded the AI and Search Engine catalogues to 27 and 30 entries, respectively, and added purpose-based defaults and bulk controls to Search Engine Rules.
+* Custom User-Agent Rules now include a final Match type column, a modal editor, no-reload AJAX add/edit, and a live safety checklist with overlap previews and protected-crawler checks.
 
 = 1.0.0 =
 * Version bumped to 1.0.0, marking AI Crawler Rules, Search Engine Rules and Custom User-Agent Rules as the live Free feature set. robots.txt directive generation and all other modules remain planned (Soon) — see BOTSENTRY-FREE.md implementation tracker.

@@ -24,6 +24,7 @@
 		pendingBulkAction: '',
 		pendingProviderBlock: ''
 	};
+	var toastTimeout = null;
 
 	var aiProviders = [
 		{ id: 'openai', name: 'OpenAI', category: 'AI assistants & search', description: 'OpenAI crawler families. Training, search and user-triggered access should be treated as separate purposes.', agents: 'GPTBot · OAI-SearchBot · ChatGPT-User', action: 'Monitor', status: 'Catalogue example' },
@@ -80,6 +81,10 @@
 
 	function toast(message) {
 		state.toast = message;
+		if (toastTimeout) {
+			window.clearTimeout(toastTimeout);
+			toastTimeout = null;
+		}
 		renderToast();
 	}
 
@@ -96,6 +101,13 @@
 		element.setAttribute('role', 'status');
 		element.textContent = state.toast;
 		app.appendChild(element);
+		if (!toastTimeout) {
+			toastTimeout = window.setTimeout(function () {
+				state.toast = '';
+				toastTimeout = null;
+				renderToast();
+			}, 4000);
+		}
 	}
 
 	function soonTag() {
@@ -411,9 +423,17 @@
 		// window.wbssMountCustomUserAgentRules (wbss-custom-user-agent-rules.js).
 		return '<div id="bs-custom-ua-live"></div>' +
 			'<div class="bs-panel bs-panel-spaced">' + sectionTitle('Rule safety checklist', 'How BotSentry validates custom entries.') +
-			checkItem('Validate the signature', 'Reject empty or excessively broad patterns.', 'done') +
-			checkItem('Preview matching requests', 'Review the rule list before enabling enforcement.', 'done') +
-			checkItem('Protect verified search crawlers', 'Custom rules cannot override protected core crawler safeguards.', 'done') + '</div>';
+			customSafetyItem('signature', 'Validate the signature', 'Checks length and broad generic prefixes.') +
+			customSafetyItem('preview', 'Preview matching requests', 'Shows possible catalogue and enabled-rule overlaps.') +
+			customSafetyItem('protected', 'Protect verified search crawlers', 'Custom rules cannot override protected core crawler safeguards.') +
+			customSafetyItem('block', 'Confirm blocking actions', 'Block rules require confirmation before they are saved.') + '</div>';
+	}
+
+	function customSafetyItem(key, title, description) {
+		return '<div class="bs-check-item" data-wbss-safety-check="' + escapeHtml(key) + '">' +
+			'<span class="bs-check-icon demo"><span class="dashicons dashicons-minus" aria-hidden="true"></span></span>' +
+			'<div><strong>' + escapeHtml(title) + '</strong><small data-wbss-safety-detail aria-live="polite">' + escapeHtml(description) + '</small></div>' +
+			'<span class="bs-badge bs-badge-neutral">Waiting for input</span></div>';
 	}
 	function crawlerConfirmationDialog() {
 		if (state.pendingProviderBlock) {
@@ -771,7 +791,7 @@
 		});
 		state.selected = {};
 		state.pendingBulkAction = '';
-		state.toast = 'Demo only: ' + action + ' applied to ' + changed + ' provider(s).' + (skipped ? ' ' + skipped + ' protected core search crawler(s) were skipped.' : '') + ' Nothing was saved.';
+		toast('Demo only: ' + action + ' applied to ' + changed + ' provider(s).' + (skipped ? ' ' + skipped + ' protected core search crawler(s) were skipped.' : '') + ' Nothing was saved.');
 		render();
 	}
 
@@ -808,7 +828,7 @@
 			state.selected = {};
 			state.crawlerSearch = '';
 			state.crawlerCategory = 'all';
-			state.toast = 'Demo crawler policies were reset. No live settings were changed.';
+			toast('Demo crawler policies were reset. No live settings were changed.');
 			render();
 			return;
 		}
@@ -898,7 +918,7 @@
 			var pendingProvider = allCrawlerProviders.find(function (item) { return item.id === state.pendingProviderBlock; });
 			if (pendingProvider && !pendingProvider.protected) pendingProvider.action = 'Block';
 			state.pendingProviderBlock = '';
-			state.toast = 'Demo only: the crawler policy was set to Block. Nothing was saved.';
+			toast('Demo only: the crawler policy was set to Block. Nothing was saved.');
 			render();
 			return;
 		}
@@ -937,7 +957,7 @@
 			var enabledProvider = allCrawlerProviders.find(function (item) { return item.id === enabledId; });
 			if (enabledProvider && !enabledProvider.protected) {
 				enabledProvider.enabled = providerEnabled.checked;
-				state.toast = 'Demo only: ' + enabledProvider.name + ' rule ' + (providerEnabled.checked ? 'enabled' : 'paused') + '. Nothing was saved.';
+				toast('Demo only: ' + enabledProvider.name + ' rule ' + (providerEnabled.checked ? 'enabled' : 'paused') + '. Nothing was saved.');
 				render();
 			}
 			return;
@@ -1025,11 +1045,19 @@
 		if (wbssParams.get('wbss_ua_msg') || wbssParams.get('wbss_ua_error') || wbssParams.get('wbss_ua_edit')) {
 			state.view = 'crawlers';
 			state.crawlerTab = 'custom';
-			state.toast = wbssParams.get('wbss_ua_error') ? 'Please review the highlighted rule error above.' : 'Custom User-Agent rule updated.';
+			toast(wbssParams.get('wbss_ua_error') ? 'Please review the highlighted rule error above.' : 'Custom User-Agent rule updated.');
 		} else if (wbssParams.get('settings-updated') === 'true') {
 			state.view = 'crawlers';
 			state.crawlerTab = 'ai';
-			state.toast = 'AI crawler rules saved.';
+			toast('AI crawler rules saved.');
+		}
+		if (wbssParams.has('wbss_ua_msg') || wbssParams.has('wbss_ua_error') || wbssParams.has('wbss_ua_edit') || wbssParams.has('settings-updated')) {
+			wbssParams.delete('wbss_ua_msg');
+			wbssParams.delete('wbss_ua_error');
+			wbssParams.delete('wbss_ua_edit');
+			wbssParams.delete('settings-updated');
+			var cleanQuery = wbssParams.toString();
+			window.history.replaceState(window.history.state, '', window.location.pathname + (cleanQuery ? '?' + cleanQuery : '') + window.location.hash);
 		}
 	} catch (e) {
 		// URL parsing is a progressive enhancement only.

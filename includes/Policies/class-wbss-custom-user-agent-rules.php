@@ -10,8 +10,12 @@ class Wbss_Custom_User_Agent_Rules {
 	const MAX_NAME_LENGTH = 100;
 	const MAX_VALUE_LENGTH = 256;
 
-	private static function get_protected_tokens() {
+	public static function get_protected_tokens() {
 		return array( 'googlebot', 'bingbot', 'duckduckbot', 'slurp' );
+	}
+
+	public static function get_broad_tokens() {
+		return array( 'bot', 'crawler', 'spider', 'mozilla', 'curl', 'wget', 'http' );
 	}
 
 	public static function get_match_types() {
@@ -69,7 +73,10 @@ class Wbss_Custom_User_Agent_Rules {
 		} elseif ( mb_strlen( $value ) > self::MAX_VALUE_LENGTH ) {
 			$errors[] = 'signature_too_long';
 		}
-		if ( self::mentions_protected_crawler( $value ) ) {
+		if ( self::is_broad_signature( $value ) ) {
+			$errors[] = 'signature_too_broad';
+		}
+		if ( '' !== $value && self::mentions_protected_crawler( $value ) ) {
 			$errors[] = 'protected_crawler';
 		}
 
@@ -97,8 +104,22 @@ class Wbss_Custom_User_Agent_Rules {
 	}
 
 	public static function mentions_protected_crawler( $value ) {
+		$value = strtolower( $value );
 		foreach ( self::get_protected_tokens() as $token ) {
-			if ( false !== stripos( $value, $token ) ) {
+			$token = strtolower( $token );
+			if ( false !== strpos( $value, $token ) || false !== strpos( $token, $value ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	public static function is_broad_signature( $value ) {
+		$value = strtolower( trim( $value ) );
+		foreach ( self::get_broad_tokens() as $token ) {
+			$pattern = '/^' . preg_quote( $token, '/' ) . '(?:$|[\/\s._-])/';
+			if ( 1 === preg_match( $pattern, $value ) ) {
 				return true;
 			}
 		}
@@ -119,6 +140,9 @@ class Wbss_Custom_User_Agent_Rules {
 
 		$rules[] = $rule;
 		update_option( self::OPTION, $rules );
+		if ( ! in_array( $rule['id'], array_column( self::get_rules(), 'id' ), true ) ) {
+			return false;
+		}
 
 		return $rule['id'];
 	}
@@ -129,7 +153,7 @@ class Wbss_Custom_User_Agent_Rules {
 			if ( $rule['id'] === $rule_id ) {
 				$rules[ $index ] = array_merge( $rule, $fields );
 				update_option( self::OPTION, $rules );
-				return true;
+				return $rules === get_option( self::OPTION, array() );
 			}
 		}
 

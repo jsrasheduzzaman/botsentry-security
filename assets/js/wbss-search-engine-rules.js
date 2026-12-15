@@ -204,6 +204,27 @@
 		updateVisibleCount();
 	}
 
+	function handleBulk(action) {
+		var form = getForm();
+		var targets = getCards();
+
+		if (!form || !targets.length || (action !== 'allow' && action !== 'monitor' && action !== 'block')) {
+			return;
+		}
+
+		if (action === 'block' && !window.confirm('Block all configurable search crawlers? Core search engines will remain allowed. Requests matching a blocked User-Agent will receive a 403 response.')) {
+			return;
+		}
+
+		targets.forEach(function (card) {
+			applyActionToCard(card, action);
+		});
+
+		updateCounts();
+		applyFilters();
+		markDirty();
+	}
+
 	function handleReset() {
 		var form = getForm();
 		if (!form) {
@@ -342,6 +363,11 @@
 	});
 
 	document.addEventListener('click', function (event) {
+		var bulk = event.target.closest('[data-wbss-search-bulk]');
+		if (bulk) {
+			handleBulk(bulk.getAttribute('data-wbss-search-bulk'));
+			return;
+		}
 		if (event.target.closest('#wbss-search-reset-defaults')) {
 			handleReset();
 		}

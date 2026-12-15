@@ -241,6 +241,15 @@ class Wbss_Search_Engine_Admin {
 						<?php esc_html_e( 'Reset defaults', 'webfydev-botsentry-security' ); ?>
 					</button>
 				</div>
+
+				<div class="bs-bulkbar">
+					<div>
+						<button type="button" class="bs-small-button" data-wbss-search-bulk="allow"><?php esc_html_e( 'Allow all', 'webfydev-botsentry-security' ); ?></button>
+						<button type="button" class="bs-small-button" data-wbss-search-bulk="monitor"><?php esc_html_e( 'Monitor all', 'webfydev-botsentry-security' ); ?></button>
+						<button type="button" class="bs-small-button bs-danger-outline" data-wbss-search-bulk="block"><?php esc_html_e( 'Block all', 'webfydev-botsentry-security' ); ?></button>
+					</div>
+				</div>
+
 				<div class="bs-crawler-grid" id="wbss-search-card-grid">
 					<?php foreach ( $entries as $entry ) : ?>
 						<?php $this->render_provider_card( $entry, $policies[ $entry['id'] ], ! empty( $enabled_map[ $entry['id'] ] ) ); ?>
