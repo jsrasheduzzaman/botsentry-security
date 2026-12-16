@@ -11,3 +11,11 @@ delete_option( 'wbss_search_engine_providers_enabled' );
 delete_option( 'wbss_search_engine_rules_enabled' );
 delete_option( 'wbss_custom_user_agent_rules' );
 delete_option( 'wbss_robots_txt_settings' );
+delete_option( 'wbss_rate_limiting_settings' );
+delete_option( 'wbss_ip_allow_list' );
+delete_option( 'wbss_ip_block_list' );
+delete_option( 'wbss_rate_counter_schema' );
+
+global $wpdb;
+$wbss_rate_counters_table = $wpdb->prefix . 'wbss_rate_counters';
+$wpdb->query( "DROP TABLE IF EXISTS {$wbss_rate_counters_table}" );

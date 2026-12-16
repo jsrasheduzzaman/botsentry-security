@@ -36,6 +36,11 @@ require_once BOTSENTRY_PLUGIN_DIR . 'includes/Admin/class-wbss-custom-user-agent
 require_once BOTSENTRY_PLUGIN_DIR . 'includes/Request/class-wbss-custom-user-agent-enforcement.php';
 require_once BOTSENTRY_PLUGIN_DIR . 'includes/Policies/class-wbss-robots-txt-integration.php';
 require_once BOTSENTRY_PLUGIN_DIR . 'includes/Admin/class-wbss-robots-txt-admin.php';
+require_once BOTSENTRY_PLUGIN_DIR . 'includes/Policies/class-wbss-rate-limiting-settings.php';
+require_once BOTSENTRY_PLUGIN_DIR . 'includes/Policies/class-wbss-rate-limiting-counter-store.php';
+require_once BOTSENTRY_PLUGIN_DIR . 'includes/Policies/class-wbss-ip-rules.php';
+require_once BOTSENTRY_PLUGIN_DIR . 'includes/Admin/class-wbss-traffic-control-admin.php';
+require_once BOTSENTRY_PLUGIN_DIR . 'includes/Request/class-wbss-traffic-control-enforcement.php';
 
 function botsentry_register_admin_menu() {
 	add_menu_page(
@@ -80,6 +85,7 @@ function botsentry_render_admin_page() {
 	$wbss_search_engine_admin     = new Wbss_Search_Engine_Admin();
 	$wbss_custom_user_agent_admin = new Wbss_Custom_User_Agent_Admin();
 	$wbss_robots_txt_admin        = new Wbss_Robots_Txt_Admin();
+	$wbss_traffic_control_admin   = new Wbss_Traffic_Control_Admin();
 	?>
 	<div class="wrap botsentry-wp-wrap">
 		<?php $wbss_ai_crawler_admin->render_notices(); ?>
@@ -100,6 +106,8 @@ function botsentry_render_admin_page() {
 		<template id="wbss-search-engine-template"><?php echo $wbss_search_engine_admin->render_fragment(); ?></template>
 		<template id="wbss-custom-user-agent-template"><?php echo $wbss_custom_user_agent_admin->render_fragment(); ?></template>
 		<template id="wbss-robots-txt-template"><?php echo $wbss_robots_txt_admin->render_fragment(); ?></template>
+		<template id="wbss-rate-limiting-template"><?php echo $wbss_traffic_control_admin->render_rate_limiting_fragment(); ?></template>
+		<template id="wbss-ip-management-template"><?php echo $wbss_traffic_control_admin->render_ip_management_fragment(); ?></template>
 	</div>
 	<?php
 }
@@ -119,3 +127,10 @@ Wbss_Custom_User_Agent_Enforcement::init();
 $wbss_robots_txt_admin = new Wbss_Robots_Txt_Admin();
 $wbss_robots_txt_admin->init();
 Wbss_Robots_Txt_Integration::init();
+
+$wbss_traffic_control_admin = new Wbss_Traffic_Control_Admin();
+$wbss_traffic_control_admin->init();
+Wbss_Rate_Limiting_Counter_Store::init();
+Wbss_Traffic_Control_Enforcement::init();
+
+register_activation_hook( __FILE__, array( 'Wbss_Rate_Limiting_Counter_Store', 'ensure_table' ) );

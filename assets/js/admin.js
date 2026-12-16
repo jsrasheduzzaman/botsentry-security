@@ -372,7 +372,7 @@
 					checkItem('AI Crawler Rules', 'Full Free interface preview', 'done') +
 					checkItem('Search Engine Rules', 'Full Free interface preview', 'done') +
 					checkItem('Firewall & Login Security', 'Basic protection and 2FA preview', 'demo') +
-					checkItem('Traffic Control & IPs', 'Rate-limit and IP management preview', 'demo') +
+					checkItem('Traffic Control & IPs', 'Rate-limit and IP management live', 'done') +
 					checkItem('Malware Scanner', 'Manual non-destructive scan preview', 'demo') +
 					'<button type="button" class="bs-outline-button bs-full-button" data-view="activity">View activity log</button>' +
 				'</section>' +
@@ -607,25 +607,11 @@
 	}
 
 	function rateLimitingView() {
-		return '<div class="bs-feature-grid"><section class="bs-panel bs-feature-card"><div class="bs-feature-card-heading"><span class="bs-feature-icon">' + icon('dashicons-performance') + '</span><div><h2>Basic Rate Limiting ' + soonTag() + '</h2><p>Use conservative limits to help manage excessive repeated requests.</p></div></div>' +
-			'<div class="bs-setting-row"><div><strong>Rate limiting</strong><small>Demo switch only</small></div><label class="bs-switch"><input type="checkbox" checked data-demo-toggle="rate"><span></span></label></div>' +
-			'<div class="bs-setting-row"><div><strong>Protection preset</strong><small>Illustrative configuration</small></div><select class="bs-inline-select"><option>Recommended</option><option>Relaxed</option></select></div>' +
-			'<div class="bs-setting-row"><div><strong>Request window</strong><small>Sample value</small></div><strong>60 seconds</strong></div>' +
-			'<div class="bs-setting-row"><div><strong>Enforcement</strong><small>Live default recommendation</small></div>' + statusBadge('Monitor') + '</div>' +
-			'<div class="bs-mini-note">The live limiter must use concurrency-safe counters and exempt essential WordPress routes, payment callbacks and verified integrations.</div></section></div>';
+		return '<div id="bs-rate-limit-live"></div>';
 	}
 
 	function ipManagementView() {
-		return '<div class="bs-feature-grid"><section class="bs-panel bs-feature-card"><div class="bs-feature-card-heading"><span class="bs-feature-icon">' + icon('dashicons-admin-site-alt3') + '</span><div><h2>IP Management ' + soonTag() + '</h2><p>Review manual allow and block rules for IPv4 and IPv6 addresses.</p></div></div>' +
-			'<div class="bs-ip-summary"><div><strong>3</strong><small>Allowed (sample)</small></div><div><strong>7</strong><small>Blocked (sample)</small></div></div>' +
-			'<div class="bs-setting-row"><div><strong>Manual IP rules</strong><small>Demo list below</small></div>' + statusBadge('Demo') + '</div>' +
-			'<div class="bs-ip-add-form"><label>IP address<input type="text" placeholder="e.g. 192.0.2.10" id="bs-ip-value"></label><label>Rule type<select id="bs-ip-type"><option>Block</option><option>Allow</option></select></label><button type="button" class="bs-outline-button" data-demo-action="add-ip">' + icon('dashicons-plus-alt2') + ' Add preview</button></div></section></div>' +
-			'<div class="bs-panel bs-panel-spaced">' + sectionTitle('Example IP rules (Soon)', 'Reserved documentation IP ranges are used in this demo.') +
-			'<div class="bs-table-wrap"><table class="bs-table"><thead><tr><th>IP ADDRESS</th><th>TYPE</th><th>NOTE</th><th>STATUS</th></tr></thead><tbody>' +
-			'<tr><td><code>192.0.2.25</code></td><td>Allowlist</td><td>Office connection (sample)</td><td>' + statusBadge('Allowed') + '</td></tr>' +
-			'<tr><td><code>198.51.100.17</code></td><td>Blocklist</td><td>Repeated abuse (sample)</td><td>' + statusBadge('Blocked') + '</td></tr>' +
-			'<tr><td><code>203.0.113.88</code></td><td>Blocklist</td><td>Manual demo rule</td><td>' + statusBadge('Blocked') + '</td></tr>' +
-			'</tbody></table></div></div>';
+		return '<div id="bs-ip-management-live"></div>';
 	}
 	function malwareView() {
 		return '<div class="bs-panel bs-scanner-panel"><div class="bs-scanner-top"><div class="bs-scanner-icon">' + icon('dashicons-search') + '</div><div><div class="bs-inline-title"><h2>Manual Malware Scanner ' + soonTag() + '</h2>' + statusBadge('Demo') + '</div><p>Preview the planned non-destructive scanner experience. No files are accessed or scanned in this demo.</p></div></div>' +
@@ -820,6 +806,9 @@
 		if (((state.view === 'crawlers' && state.crawlerTab === 'robots') || (state.view === 'settings' && state.settingsTab === 'crawler')) && window.wbssMountRobotsTxt) {
 			window.wbssMountRobotsTxt();
 		}
+		if (state.view === 'traffic' && window.wbssMountTrafficControl) {
+			window.wbssMountTrafficControl();
+		}
 		renderToast();
 	}
 	function demoAction(action) {
@@ -847,7 +836,6 @@
 			'robots': 'Demo only: the live robots.txt file was not changed.',
 			'proxy': 'Demo only: trusted proxy settings are not active.',
 			'docs': 'Developer documentation will be added with the implementation milestones.',
-			'add-ip': 'Demo only: IP rules are illustrative and cannot be added yet.',
 			'add-ua': 'Demo only: custom User-Agent rules are not saved or enforced yet.',
 			'reset-crawlers': 'Demo crawler policies were reset to their recommended sample defaults.',
 			'2fa-setup': 'Demo only: no TOTP secret or QR code was generated. Real 2FA setup and recovery safeguards are still (Soon).',

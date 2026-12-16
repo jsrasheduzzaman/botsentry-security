@@ -634,3 +634,24 @@ select.bs-action-select.wbss-card-action:disabled,select.bs-action-select.wbss-s
 @media (max-width:520px) {
 	.botsentry-app .wbss-ua-edit-dialog .bs-custom-rule-form { grid-template-columns:1fr; }
 }
+/* Traffic Control live panels (Basic Rate Limiting + IP Allow/Block list). */
+.botsentry-app .wbss-rate-limiting-form .bs-custom-rule-form,
+.botsentry-app .wbss-ip-rule-form .bs-custom-rule-form { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); align-items:end; }
+.botsentry-app .wbss-rate-limiting-details { border:1px solid #e3e9f2; border-radius:6px; padding:8px 10px; background:#fbfcfe; }
+.botsentry-app .wbss-rate-limiting-details summary { cursor:pointer; color:#5e6c80; font-size:10px; font-weight:650; }
+.botsentry-app .wbss-rate-limiting-details[open] summary { margin-bottom:8px; }
+.botsentry-app .wbss-rate-limiting-actions { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+.botsentry-app .wbss-save-status { min-height:18px; font-size:10px; color:#6f7e91; }
+.botsentry-app .wbss-save-status.wbss-save-status-success { color:#278257; font-weight:600; }
+.botsentry-app .wbss-save-status.wbss-save-status-success::before { content:"\f147"; display:inline-block; margin-right:4px; font:normal 16px/1 dashicons; vertical-align:middle; }
+.botsentry-app .wbss-save-status.wbss-save-status-error { color:#b34e56; font-weight:600; }
+.botsentry-app #wbss-ip-rules-table { min-width:620px; }
+.botsentry-app #wbss-ip-rules-table .wbss-rule-operation-column { width:112px; min-width:112px; text-align:right; }
+.botsentry-app #wbss-ip-rules-table th:last-child,
+.botsentry-app #wbss-ip-rules-table td:last-child { padding-right:12px; }
+.botsentry-app #wbss-ip-rules-body .wbss-ip-empty-row td { text-align:center; color:#8d99aa; padding:14px 9px; }
+.botsentry-app #wbss-ip-counts { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+@media (max-width:520px) {
+	.botsentry-app .wbss-rate-limiting-form .bs-custom-rule-form,
+	.botsentry-app .wbss-ip-rule-form .bs-custom-rule-form { grid-template-columns:1fr; }
+}
