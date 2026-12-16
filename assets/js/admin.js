@@ -128,11 +128,11 @@
 				'<div class="bs-brand">' +
 					'<span class="bs-brand-mark">' + icon('dashicons-shield-alt') + '</span>' +
 					'<span><strong>BotSentry</strong><small>SECURITY</small></span>' +
-					'<span class="bs-version">v1.1.0</span>' +
+					'<span class="bs-version">v1.2.0</span>' +
 				'</div>' +
 				'<div class="bs-topbar-right"><span class="bs-demo-pill">' + icon('dashicons-visibility') + ' DEMO MODE</span><span class="bs-admin-label">Free Edition Preview</span></div>' +
 			'</div>' +
-			'<div class="bs-demo-warning" role="note">' + icon('dashicons-info-outline') + '<div><strong>Demo dashboard — most modules are previews.</strong><span>AI Crawler Rules are live and apply saved provider policies. Other dashboard metrics and activity use sample data; “Soon” labels mark features that are planned but not yet available.</span></div></div>' +
+			'<div class="bs-demo-warning" role="note">' + icon('dashicons-info-outline') + '<div><strong>Demo dashboard — most modules are previews.</strong><span>AI Crawler Rules, Search Engine Rules, Custom User-Agent Rules, robots.txt, Traffic Control and WordPress Hardening are live and save real settings. Other dashboard metrics and activity use sample data; “Soon” labels mark features that are planned but not yet available.</span></div></div>' +
 			'<div class="bs-layout">' +
 				'<aside class="bs-sidebar" aria-label="BotSentry navigation">' +
 					'<div class="bs-nav-group"><div class="bs-nav-label">WORKSPACE</div>' +
@@ -570,30 +570,20 @@
 		var tabs = [['xmlrpc', 'XML-RPC & Pingbacks'], ['headers', 'Security Headers'], ['editor', 'File Editor']];
 		var content = state.hardeningTab === 'xmlrpc' ? xmlrpcHardeningView() : state.hardeningTab === 'headers' ? securityHeadersView() : fileEditorView();
 		return pageHeader('SITE HARDENING', 'WordPress Hardening', 'Review optional, reversible hardening controls for your WordPress installation.') +
-			'<div class="bs-info-note bs-info-note-inset"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span><span>Hardening controls are compatibility-aware. The live plugin must explain possible plugin, hosting and integration conflicts before applying changes.</span></div>' +
+			'<div class="bs-info-note bs-info-note-inset"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span><span>Hardening controls are compatibility-aware, opt-in and reversible. Each control explains possible plugin, hosting and integration conflicts before you apply changes.</span></div>' +
 			moduleLayout(tabs, state.hardeningTab, 'hardening-tab', 'WordPress hardening sections', content);
 	}
 
 	function xmlrpcHardeningView() {
-		return '<div class="bs-feature-grid"><section class="bs-panel bs-feature-card"><div class="bs-feature-card-heading"><span class="bs-feature-icon">' + icon('dashicons-admin-tools') + '</span><div><h2>XML-RPC Controls ' + soonTag() + '</h2><p>Reduce XML-RPC abuse when your site does not rely on XML-RPC integrations.</p></div></div>' +
-			'<div class="bs-setting-row"><div><strong>Restrict XML-RPC methods</strong><small>May affect Jetpack, mobile apps and remote publishing.</small></div>' + demoSwitch('xmlrpc', false) + '</div>' +
-			'<div class="bs-setting-row"><div><strong>Disable pingbacks</strong><small>Separate control from XML-RPC authentication.</small></div>' + demoSwitch('pingbacks', false) + '</div>' +
-			'<div class="bs-mini-note">The live plugin must distinguish disabling authenticated XML-RPC methods from disabling pingbacks; these are not the same control.</div></section></div>';
+		return '<div id="bs-hardening-xmlrpc-live"></div>';
 	}
 
 	function securityHeadersView() {
-		return '<div class="bs-feature-grid"><section class="bs-panel bs-feature-card"><div class="bs-feature-card-heading"><span class="bs-feature-icon">' + icon('dashicons-shield') + '</span><div><h2>Basic Security Headers ' + soonTag() + '</h2><p>Enable a small set of compatible browser security headers.</p></div></div>' +
-			'<div class="bs-setting-row"><div><strong>X-Content-Type-Options: nosniff</strong><small>Reduce MIME-type sniffing.</small></div>' + demoSwitch('header-nosniff', true) + '</div>' +
-			'<div class="bs-setting-row"><div><strong>Referrer-Policy</strong><small>Use a privacy-conscious default.</small></div>' + demoSwitch('header-referrer', true) + '</div>' +
-			'<div class="bs-setting-row"><div><strong>X-Frame-Options</strong><small>Optional same-origin framing protection; test embedded admin/content use.</small></div>' + demoSwitch('header-frame', false) + '</div>' +
-			'<div class="bs-mini-note">Do not automatically enable HSTS or a restrictive Content-Security-Policy. Detect existing headers and avoid overwriting another security plugin or CDN configuration.</div></section></div>';
+		return '<div id="bs-hardening-headers-live"></div>';
 	}
 
 	function fileEditorView() {
-		return '<div class="bs-feature-grid"><section class="bs-panel bs-feature-card"><div class="bs-feature-card-heading"><span class="bs-feature-icon">' + icon('dashicons-edit') + '</span><div><h2>Disable Plugin & Theme File Editor ' + soonTag() + '</h2><p>Reduce the risk of code edits from the WordPress dashboard.</p></div></div>' +
-			'<div class="bs-setting-row"><div><strong>Disable built-in file editor</strong><small>Respect an existing DISALLOW_FILE_EDIT setting in wp-config.php.</small></div>' + demoSwitch('file-editor', true) + '</div>' +
-			'<div class="bs-setting-row"><div><strong>Configuration status</strong><small>Live version will explain if wp-config.php already controls this setting.</small></div>' + statusBadge('Demo') + '</div>' +
-			'<div class="bs-mini-note">The live implementation must not overwrite wp-config.php automatically. If the constant is already defined, show its current state and explain the required manual change.</div></section></div>';
+		return '<div id="bs-hardening-file-editor-live"></div>';
 	}
 	function featureCard(title, dashicon, description, body) {
 		return '<section class="bs-panel bs-feature-card"><div class="bs-feature-card-heading"><span class="bs-feature-icon">' + icon(dashicon) + '</span><div><h2>' + escapeHtml(title) + ' ' + soonTag() + '</h2><p>' + escapeHtml(description) + '</p></div></div>' + body + '</section>';
@@ -808,6 +798,9 @@
 		}
 		if (state.view === 'traffic' && window.wbssMountTrafficControl) {
 			window.wbssMountTrafficControl();
+		}
+		if (state.view === 'hardening' && window.wbssMountHardening) {
+			window.wbssMountHardening();
 		}
 		renderToast();
 	}

@@ -15,6 +15,9 @@ delete_option( 'wbss_rate_limiting_settings' );
 delete_option( 'wbss_ip_allow_list' );
 delete_option( 'wbss_ip_block_list' );
 delete_option( 'wbss_rate_counter_schema' );
+delete_option( 'wbss_xmlrpc_settings' );
+delete_option( 'wbss_security_headers_settings' );
+delete_option( 'wbss_file_editor_settings' );
 
 global $wpdb;
 $wbss_rate_counters_table = $wpdb->prefix . 'wbss_rate_counters';

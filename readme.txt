@@ -3,7 +3,7 @@ Contributors: botsentry
 Tags: security, bot protection, firewall, crawler, malware scanner
 Requires at least: 6.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,6 +108,9 @@ All values are sample/demo values. Buttons and controls demonstrate the intended
 The dashboard previews are the first milestone. AI Crawler Rules, Search Engine Rules, Custom User-Agent Rules and the Crawler policy & robots.txt integration are live; other features marked (Soon) are planned but not implemented yet. Real functionality will be implemented incrementally, including login security (TOTP 2FA and custom login URL), WordPress hardening and request-protection modules. Each module must have automated tests, compatibility checks, safe defaults, and a recovery path before being enabled for production use.
 
 == Changelog ==
+
+= 1.2.0 =
+* WordPress Hardening is live: three opt-in, reversible controls under BotSentry > WordPress Hardening. XML-RPC & Pingbacks can remove the authenticated publishing method families (wp.*, metaWeblog.*, mt.*, blogger.*, mux.*, timyx.*) and block pingback methods plus outbound pings; the xmlrpc.php endpoint itself is never disabled. Basic Security Headers adds X-Content-Type-Options, Referrer-Policy and X-Frame-Options only when they are not already sent by the host, CDN or another plugin (HSTS/CSP intentionally not offered). The Plugin & Theme File Editor control defines DISALLOW_FILE_EDIT at runtime and respects a constant already set in wp-config.php without modifying it. All controls are off by default, saved via nonce- and capability-checked AJAX without page reloads, and removed on uninstall.
 
 = 1.1.0 =
 * Crawler policy & robots.txt is live: a robots.txt integration layer generated from the existing AI-Crawler, Search-Engine and Custom-UA policy catalogues. Master switch off by default; when enabled, the WordPress `robots_txt` filter appends a clearly delimited `# BEGIN BotSentry … # END BotSentry` block containing Disallow/Allow directives for providers explicitly set to Block (and Allow directives only when the "include Allow directives" switch is on). Protected core crawlers (Googlebot, Bingbot, DuckDuckBot, Slurp, Yahoo Slurp) can never be Disallowed; agents already present in WordPress/other-filter robots.txt output are skipped; the block is suppressed when Site Visibility discourages search engines (`blog_public = 0`). Live at BotSentry > Crawler Management > robots.txt and Settings > Crawler, with preview, save and reset actions behind nonce- and capability-checked AJAX handlers.
