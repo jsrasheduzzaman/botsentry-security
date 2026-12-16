@@ -239,7 +239,7 @@ class Wbss_Custom_User_Agent_Admin {
 		ob_start();
 		?>
 		<div class="bs-panel">
-			<div class="bs-panel-heading">
+			<div class="bs-crawler-intro">
 				<div>
 					<div class="bs-inline-title">
 						<h2><?php esc_html_e( 'Custom User-Agent Rules', 'webfydev-botsentry-security' ); ?></h2>
@@ -249,7 +249,7 @@ class Wbss_Custom_User_Agent_Admin {
 				</div>
 			</div>
 
-			<div class="bs-info-note bs-info-note-inset">
+			<div class="bs-info-note">
 				<span class="dashicons dashicons-info-outline" aria-hidden="true"></span>
 				<span><?php esc_html_e( 'Use a specific, documented signature. Avoid broad patterns that could accidentally match legitimate browsers or search engines. Matching is literal text only — never a regular expression or code.', 'webfydev-botsentry-security' ); ?></span>
 			</div>

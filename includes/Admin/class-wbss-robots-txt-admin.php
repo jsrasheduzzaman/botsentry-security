@@ -132,12 +132,16 @@ class Wbss_Robots_Txt_Admin {
 		?>
 		<div class="bs-panel">
 			<div class="bs-panel-heading">
-				<div>
-					<h2><?php esc_html_e( 'Crawler policy & robots.txt', 'webfydev-botsentry-security' ); ?></h2>
-					<p><?php esc_html_e( 'Generate policy-specific Allow and Disallow directives for compliant crawlers while preserving existing site and SEO-plugin rules.', 'webfydev-botsentry-security' ); ?></p>
+				<div class="bs-crawler-intro">
+					<div>
+						<div class="bs-inline-title">
+							<h2><?php esc_html_e( 'Crawler policy & robots.txt', 'webfydev-botsentry-security' ); ?></h2>
+							<span class="bs-badge bs-badge-green"><?php esc_html_e( 'Free · Live', 'webfydev-botsentry-security' ); ?></span>
+						</div>
+						<p><?php esc_html_e( 'Generate policy-specific Allow and Disallow directives for compliant crawlers while preserving existing site and SEO-plugin rules.', 'webfydev-botsentry-security' ); ?></p>
+					</div>
 				</div>
 				<div class="wbss-robots-badges">
-					<span class="bs-badge bs-badge-green"><?php esc_html_e( 'Free', 'webfydev-botsentry-security' ); ?></span>
 					<span class="bs-badge <?php echo ! empty( $settings['enabled'] ) ? 'bs-badge-green' : 'bs-badge-neutral'; ?>" id="wbss-robots-status-badge">
 						<?php echo ! empty( $settings['enabled'] ) ? esc_html__( 'Active', 'webfydev-botsentry-security' ) : esc_html__( 'Inactive', 'webfydev-botsentry-security' ); ?>
 					</span>
