@@ -69,6 +69,10 @@ class Wbss_Traffic_Control_Enforcement {
 	}
 
 	private static function get_client_ip() {
+		if ( class_exists( 'Wbss_Settings' ) ) {
+			return Wbss_Settings::resolve_client_ip();
+		}
+
 		if ( ! isset( $_SERVER['REMOTE_ADDR'] ) || ! is_string( $_SERVER['REMOTE_ADDR'] ) ) {
 			return '';
 		}

@@ -30,6 +30,8 @@ Whenever this file is referenced, the AI agent MUST follow these rules for all W
 
 13. **Remove comments** Don't add comment. The code should be lightweight and cleen.
 
+14. **WordPress Standard** Always follow wordpress standard code use minimal code.
+
 ## Final Requirements
 
 - Never write insecure or deprecated code when a secure WordPress-standard alternative exists.

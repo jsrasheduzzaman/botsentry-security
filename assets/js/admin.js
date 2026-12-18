@@ -693,9 +693,9 @@
 
 	function settingsView() {
 		var tabs = [['general', 'General'], ['privacy', 'Privacy & Logs'], ['crawler', 'Crawler & robots.txt'], ['advanced', 'Advanced'], ['tools', 'Tools']];
-		var tabMarkup = tabs.map(function (tab) { return '<button type="button" class="bs-settings-tab ' + (state.settingsTab === tab[0] ? 'is-active' : '') + '" data-settings-tab="' + tab[0] + '">' + tab[1] + (tab[0] === 'general' || tab[0] === 'privacy' || tab[0] === 'crawler' ? '' : ' ' + soonTag()) + '</button>'; }).join('');
+		var tabMarkup = tabs.map(function (tab) { return '<button type="button" class="bs-settings-tab ' + (state.settingsTab === tab[0] ? 'is-active' : '') + '" data-settings-tab="' + tab[0] + '">' + tab[1] + (tab[0] === 'general' || tab[0] === 'privacy' || tab[0] === 'crawler' || tab[0] === 'advanced' ? '' : ' ' + soonTag()) + '</button>'; }).join('');
 		var content = state.settingsTab === 'general' ? generalSettings() : state.settingsTab === 'privacy' ? privacySettings() : state.settingsTab === 'crawler' ? crawlerSettings() : state.settingsTab === 'advanced' ? advancedSettings() : toolsSettings();
-		return pageHeader('SETTINGS', 'Settings', 'Configure how BotSentry behaves. General and Privacy & Logs save live; other sections are previews.') +
+		return pageHeader('SETTINGS', 'Settings', 'Configure how BotSentry behaves. General, Privacy & Logs, Crawler & robots.txt and Advanced save live; Tools is a preview.') +
 			'<div class="bs-settings-layout"><nav class="bs-settings-nav" aria-label="Settings sections">' + tabMarkup + '</nav><div class="bs-settings-content">' + content + '</div></div>';
 	}
 
@@ -728,10 +728,7 @@
 	}
 
 	function advancedSettings() {
-		return '<div class="bs-panel"><div class="bs-panel-heading"><div><h2>Advanced settings</h2><p>Technical options are hidden from beginners by default in the live plugin.</p></div>' + statusBadge('Demo') + '</div>' +
-			settingRow('Trusted proxy configuration', 'Only trust forwarded IP headers from explicitly configured proxies.', '<button type="button" class="bs-small-button" data-demo-action="proxy">Configure preview</button>') +
-			settingRow('Debug logging', 'Keep disabled unless troubleshooting. Sensitive data must be redacted.', demoSwitch('debug', false)) +
-			settingRow('Developer hooks', 'Public extension hooks and integration documentation.', '<a href="#" class="bs-text-button" data-demo-action="docs">View docs</a>') + '</div>';
+		return '<div id="bs-settings-advanced-live"></div>';
 	}
 
 	function toolsSettings() {

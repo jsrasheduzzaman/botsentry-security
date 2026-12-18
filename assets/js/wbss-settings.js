@@ -20,6 +20,11 @@
 			section: 'privacy',
 			badge: 'wbss-settings-privacy-badge',
 			savedKey: 'saved'
+		},
+		'wbss-settings-advanced-form': {
+			section: 'advanced',
+			badge: 'wbss-settings-advanced-badge',
+			savedKey: 'saved'
 		}
 	};
 
@@ -35,6 +40,7 @@
 	function mount() {
 		mountForm('wbss-settings-general-form', 'bs-settings-general-live', 'wbss-settings-general-template');
 		mountForm('wbss-settings-privacy-form', 'bs-settings-privacy-live', 'wbss-settings-privacy-template');
+		mountForm('wbss-settings-advanced-form', 'bs-settings-advanced-live', 'wbss-settings-advanced-template');
 	}
 
 	window.wbssMountSettings = mount;
@@ -71,10 +77,10 @@
 
 	function collectFields(form) {
 		var params = {};
-		var fields = form.querySelectorAll('input[name], select[name]');
+		var fields = form.querySelectorAll('input[name], select[name], textarea[name]');
 		Array.prototype.forEach.call(fields, function (field) {
 			if (field.name && field.name !== '_wpnonce') {
-				params[field.name] = field.value;
+				params[field.name] = field.type === 'checkbox' ? (field.checked ? '1' : '0') : field.value;
 			}
 		});
 		return params;
@@ -96,6 +102,12 @@
 				privacyBadge.innerHTML = data.privacy_badge_html;
 			}
 		}
+		if (typeof data.advanced_badge_html === 'string') {
+			var advancedBadge = document.getElementById('wbss-settings-advanced-badge');
+			if (advancedBadge) {
+				advancedBadge.innerHTML = data.advanced_badge_html;
+			}
+		}
 	}
 
 	function syncFormFromResponse(form, scope, data) {
@@ -106,7 +118,11 @@
 		Object.keys(settings).forEach(function (key) {
 			var field = form.querySelector('[name="' + key + '"]');
 			if (field && settings[key] !== null && typeof settings[key] !== 'undefined') {
-				field.value = typeof settings[key] === 'boolean' ? (settings[key] ? '1' : '0') : String(settings[key]);
+				if (field.type === 'checkbox') {
+					field.checked = Boolean(settings[key]);
+				} else {
+					field.value = typeof settings[key] === 'boolean' ? (settings[key] ? '1' : '0') : String(settings[key]);
+				}
 			}
 		});
 	}
@@ -176,8 +192,26 @@
 		});
 	}
 
+	function handleAdvancedToggleClick(event) {
+		var target = event.target;
+		var button = target && target.closest ? target.closest('[data-wbss-advanced-toggle]') : null;
+		if (!button) {
+			return;
+		}
+
+		var drawerId = button.getAttribute('aria-controls');
+		var drawer = drawerId ? document.getElementById(drawerId) : null;
+		if (!drawer) {
+			return;
+		}
+
+		drawer.hidden = !drawer.hidden;
+		button.setAttribute('aria-expanded', drawer.hidden ? 'false' : 'true');
+	}
+
 	document.addEventListener('submit', handleFormSubmit);
 	document.addEventListener('click', handleResetClick);
+	document.addEventListener('click', handleAdvancedToggleClick);
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', mount);

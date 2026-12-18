@@ -20,6 +20,7 @@ delete_option( 'wbss_security_headers_settings' );
 delete_option( 'wbss_file_editor_settings' );
 delete_option( 'wbss_settings_general' );
 delete_option( 'wbss_settings_privacy' );
+delete_option( 'wbss_settings_advanced' );
 delete_option( 'wbss_scan_findings_schema' );
 delete_option( 'wbss_scan_state' );
 delete_option( 'wbss_scan_files' );

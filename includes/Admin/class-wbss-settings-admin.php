@@ -22,7 +22,7 @@ class Wbss_Settings_Admin {
 			'wbss-settings',
 			BOTSENTRY_PLUGIN_URL . 'assets/js/wbss-settings.js',
 			array( 'botsentry-admin' ),
-			BOTSENTRY_VERSION,
+			BOTSENTRY_VERSION . '.' . filemtime( BOTSENTRY_PLUGIN_DIR . 'assets/js/wbss-settings.js' ),
 			true
 		);
 
@@ -85,6 +85,25 @@ class Wbss_Settings_Admin {
 			);
 		}
 
+		if ( 'advanced' === $section ) {
+			$saved = Wbss_Settings::save_advanced_settings(
+				array(
+					'trusted_proxy_enabled' => isset( $_POST['trusted_proxy_enabled'] ) ? absint( $_POST['trusted_proxy_enabled'] ) : 0,
+					'trusted_proxy_header'  => isset( $_POST['trusted_proxy_header'] ) && is_string( $_POST['trusted_proxy_header'] ) ? sanitize_key( wp_unslash( $_POST['trusted_proxy_header'] ) ) : 'x_forwarded_for',
+					'trusted_proxies'       => isset( $_POST['trusted_proxies'] ) && is_string( $_POST['trusted_proxies'] ) ? sanitize_textarea_field( wp_unslash( $_POST['trusted_proxies'] ) ) : '',
+					'debug_logging'         => isset( $_POST['debug_logging'] ) ? absint( $_POST['debug_logging'] ) : 0,
+				)
+			);
+
+			wp_send_json_success(
+				array(
+					'message'             => __( 'Saved', 'webfydev-botsentry-security' ),
+					'settings'            => $saved,
+					'advanced_badge_html' => $this->render_advanced_badge( $saved ),
+				)
+			);
+		}
+
 		wp_send_json_error(
 			array(
 				'code'    => 'invalid_section',
@@ -108,6 +127,8 @@ class Wbss_Settings_Admin {
 	Wbss_Settings::reset_general();
 	} elseif ( 'privacy' === $scope ) {
 	Wbss_Settings::reset_privacy();
+	} elseif ( 'advanced' === $scope ) {
+	Wbss_Settings::reset_advanced();
 	} elseif ( 'all' === $scope ) {
 	Wbss_Settings::reset_all();
 	} else {
@@ -124,11 +145,13 @@ class Wbss_Settings_Admin {
 	array(
 	'message'             => __( 'Settings restored to their defaults.', 'webfydev-botsentry-security' ),
 	'settings'            => array(
-	'general' => Wbss_Settings::get_general_settings(),
-	'privacy' => Wbss_Settings::get_privacy_settings(),
+	'general'  => Wbss_Settings::get_general_settings(),
+	'privacy'  => Wbss_Settings::get_privacy_settings(),
+	'advanced' => Wbss_Settings::get_advanced_settings(),
 	),
 	'badge_html'          => $this->render_general_badge( Wbss_Settings::get_general_settings() ),
-	'privacy_badge_html' => $this->render_privacy_badge( Wbss_Settings::get_privacy_settings() ),
+	'privacy_badge_html'  => $this->render_privacy_badge( Wbss_Settings::get_privacy_settings() ),
+	'advanced_badge_html' => $this->render_advanced_badge( Wbss_Settings::get_advanced_settings() ),
 	)
 	);
 	}
@@ -300,6 +323,113 @@ class Wbss_Settings_Admin {
 
 	return '<span class="bs-badge ' . ( $logging ? 'bs-badge-green' : 'bs-badge-neutral' ) . '">' . esc_html( $text ) . '</span>'
 	. ' <span class="bs-badge bs-badge-neutral">' . esc_html( $ip_text ) . '</span>';
+	}
+
+	public function render_advanced_fragment() {
+		$settings = Wbss_Settings::get_advanced_settings();
+		$headers  = Wbss_Settings::get_trusted_proxy_headers();
+
+		ob_start();
+		?>
+		<div class="bs-panel">
+			<div class="bs-panel-heading">
+				<div>
+					<div class="bs-inline-title">
+						<h2><?php esc_html_e( 'Advanced settings', 'webfydev-botsentry-security' ); ?></h2>
+						<span class="bs-badge bs-badge-green"><?php esc_html_e( 'Free · Live', 'webfydev-botsentry-security' ); ?></span>
+					</div>
+					<p><?php esc_html_e( 'Technical options are hidden from beginners by default in the live plugin.', 'webfydev-botsentry-security' ); ?></p>
+				</div>
+				<span id="wbss-settings-advanced-badge"><?php echo $this->render_advanced_badge( $settings ); ?></span>
+			</div>
+
+			<form id="wbss-settings-advanced-form" class="wbss-advanced-settings-form">
+				<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( self::NONCE_ACTION ) ); ?>">
+
+				<div class="bs-setting-row">
+					<div>
+						<strong><?php esc_html_e( 'Trusted proxy configuration', 'webfydev-botsentry-security' ); ?></strong>
+						<small><?php esc_html_e( 'Only trust forwarded IP headers from explicitly configured proxies.', 'webfydev-botsentry-security' ); ?></small>
+					</div>
+					<button type="button" class="bs-small-button" data-wbss-advanced-toggle="proxy" aria-expanded="false" aria-controls="wbss-advanced-proxy-drawer"><?php esc_html_e( 'Configure', 'webfydev-botsentry-security' ); ?></button>
+				</div>
+
+				<div id="wbss-advanced-proxy-drawer" class="wbss-advanced-drawer" hidden>
+					<div class="wbss-advanced-proxy-fields">
+						<label>
+							<span><?php esc_html_e( 'Trust forwarded headers from configured proxies', 'webfydev-botsentry-security' ); ?></span>
+							<select name="trusted_proxy_enabled">
+								<option value="0" <?php selected( empty( $settings['trusted_proxy_enabled'] ) ); ?>><?php esc_html_e( 'Disabled — always use REMOTE_ADDR', 'webfydev-botsentry-security' ); ?></option>
+								<option value="1" <?php selected( ! empty( $settings['trusted_proxy_enabled'] ) ); ?>><?php esc_html_e( 'Enabled — only for listed proxy IPs', 'webfydev-botsentry-security' ); ?></option>
+							</select>
+						</label>
+						<label>
+							<span><?php esc_html_e( 'Forwarded IP header', 'webfydev-botsentry-security' ); ?></span>
+							<select name="trusted_proxy_header">
+								<?php foreach ( $headers as $value => $label ) : ?>
+									<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $settings['trusted_proxy_header'], $value ); ?>><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</label>
+						<label class="wbss-advanced-proxy-list">
+							<span><?php esc_html_e( 'Trusted proxy IP addresses (one IPv4/IPv6 per line, max 50)', 'webfydev-botsentry-security' ); ?></span>
+							<textarea name="trusted_proxies" rows="3" placeholder="<?php esc_attr_e( "10.0.0.1\n192.168.1.10", 'webfydev-botsentry-security' ); ?>"><?php echo esc_textarea( $settings['trusted_proxies'] ); ?></textarea>
+						</label>
+					</div>
+				</div>
+
+				<div class="bs-setting-row">
+					<div>
+						<strong><?php esc_html_e( 'Debug logging', 'webfydev-botsentry-security' ); ?></strong>
+						<small><?php esc_html_e( 'Keep disabled unless troubleshooting. Sensitive data is automatically redacted.', 'webfydev-botsentry-security' ); ?></small>
+					</div>
+					<label class="bs-switch">
+						<input type="checkbox" name="debug_logging" value="1" <?php checked( ! empty( $settings['debug_logging'] ) ); ?>>
+						<span></span>
+					</label>
+				</div>
+
+				<div class="bs-setting-row">
+					<div>
+						<strong><?php esc_html_e( 'Developer hooks', 'webfydev-botsentry-security' ); ?></strong>
+						<small><?php esc_html_e( 'Public extension hooks and integration documentation.', 'webfydev-botsentry-security' ); ?></small>
+					</div>
+					<button type="button" class="bs-text-button" data-wbss-advanced-toggle="hooks" aria-expanded="false" aria-controls="wbss-advanced-hooks-drawer"><?php esc_html_e( 'View docs', 'webfydev-botsentry-security' ); ?></button>
+				</div>
+
+				<div id="wbss-advanced-hooks-drawer" class="wbss-advanced-drawer" hidden>
+					<div class="wbss-advanced-hooks-list">
+						<p><?php esc_html_e( 'Available WordPress action hooks for custom integrations and monitoring:', 'webfydev-botsentry-security' ); ?></p>
+						<ul>
+							<li><code>wbss_traffic_control_ip_allowed</code> — <?php esc_html_e( 'Fires when a request matches the manual IP allow list.', 'webfydev-botsentry-security' ); ?></li>
+							<li><code>wbss_traffic_control_ip_blocked</code> — <?php esc_html_e( 'Fires when a request is blocked by a manual IP rule.', 'webfydev-botsentry-security' ); ?></li>
+							<li><code>wbss_traffic_control_rate_limited</code> — <?php esc_html_e( 'Fires when a client IP exceeds the configured rate limit in Enforce mode.', 'webfydev-botsentry-security' ); ?></li>
+						</ul>
+					</div>
+				</div>
+
+				<div class="wbss-rate-limiting-actions wbss-advanced-actions">
+					<button type="submit" class="button button-primary bs-wp-button" id="wbss-settings-advanced-submit">
+						<span class="dashicons dashicons-saved" aria-hidden="true"></span>
+						<?php esc_html_e( 'Save advanced settings', 'webfydev-botsentry-security' ); ?>
+					</button>
+					<button type="button" class="bs-outline-button" data-wbss-reset-settings="advanced">
+						<?php esc_html_e( 'Restore safe defaults', 'webfydev-botsentry-security' ); ?>
+					</button>
+					<span class="wbss-save-status" role="status" aria-live="polite"></span>
+				</div>
+			</form>
+		</div>
+		<?php
+		return ob_get_clean();
+	}
+
+	private function render_advanced_badge( $settings ) {
+		$proxy_on = ! empty( $settings['trusted_proxy_enabled'] ) && '' !== $settings['trusted_proxies'];
+		$debug_on = ! empty( $settings['debug_logging'] );
+
+		return '<span class="bs-badge ' . ( $proxy_on ? 'bs-badge-amber' : 'bs-badge-neutral' ) . '">' . esc_html( $proxy_on ? __( 'Trusted proxy on', 'webfydev-botsentry-security' ) : __( 'Direct IP only', 'webfydev-botsentry-security' ) ) . '</span>'
+			. ' <span class="bs-badge ' . ( $debug_on ? 'bs-badge-amber' : 'bs-badge-neutral' ) . '">' . esc_html( $debug_on ? __( 'Debug on', 'webfydev-botsentry-security' ) : __( 'Debug off', 'webfydev-botsentry-security' ) ) . '</span>';
 	}
 
 	private function send_nonce_error() {

@@ -656,6 +656,20 @@ select.bs-action-select.wbss-card-action:disabled,select.bs-action-select.wbss-s
 .botsentry-app .wbss-general-settings-form select,
 .botsentry-app .wbss-privacy-settings-form input,
 .botsentry-app .wbss-privacy-settings-form select { min-height:32px; width:100%; border:1px solid #dfe5ee; border-radius:6px; padding:0 9px; color:#53637a; font-size:10px; box-shadow:none; }
+.botsentry-app .wbss-advanced-settings-form { display:block; }
+.botsentry-app .wbss-advanced-drawer { border:1px solid #e3e9f2; border-radius:8px; padding:12px; margin:2px 0 10px; background:#fbfcfe; }
+.botsentry-app .wbss-advanced-drawer[hidden] { display:none; }
+.botsentry-app .wbss-advanced-drawer label { display:flex; flex-direction:column; gap:5px; color:#8591a2; font-size:9px; }
+.botsentry-app .wbss-advanced-drawer select,
+.botsentry-app .wbss-advanced-drawer textarea { width:100%; border:1px solid #dfe5ee; border-radius:6px; padding:6px 9px; color:#53637a; font-size:10px; box-shadow:none; background:#fff; }
+.botsentry-app .wbss-advanced-drawer select { min-height:32px; padding:0 9px; }
+.botsentry-app .wbss-advanced-proxy-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); align-items:end; gap:9px; }
+.botsentry-app .wbss-advanced-proxy-list { grid-column:1 / -1; }
+.botsentry-app .wbss-advanced-actions { padding-top:12px; border-top:1px solid #eff2f6; }
+.botsentry-app .wbss-advanced-hooks-list { font-size:10px; color:#53637a; }
+.botsentry-app .wbss-advanced-hooks-list p { margin:0 0 6px; }
+.botsentry-app .wbss-advanced-hooks-list ul { margin:0; padding-left:16px; }
+.botsentry-app .wbss-advanced-hooks-list li { margin:4px 0; }
 .botsentry-app .wbss-xmlrpc-hardening-form,
 .botsentry-app .wbss-headers-hardening-form,
 .botsentry-app .wbss-file-editor-hardening-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); align-items:end; gap:9px; }
@@ -668,7 +682,7 @@ select.bs-action-select.wbss-card-action:disabled,select.bs-action-select.wbss-s
 .botsentry-app .wbss-headers-hardening-form select,
 .botsentry-app .wbss-file-editor-hardening-form input,
 .botsentry-app .wbss-file-editor-hardening-form select { min-height:32px; width:100%; border:1px solid #dfe5ee; border-radius:6px; padding:0 9px; color:#53637a; font-size:10px; box-shadow:none; }
-.botsentry-app .wbss-rate-limiting-details { border:1px solid #e3e9f2; border-radius:6px; padding:8px 10px; background:#fbfcfe; }
+.botsentry-app .wbss-rate-limiting-details { grid-column:1 / -1; border:1px solid #e3e9f2; border-radius:6px; padding:8px 10px; background:#fbfcfe; }
 .botsentry-app .wbss-rate-limiting-details summary { cursor:pointer; color:#5e6c80; font-size:10px; font-weight:650; }
 .botsentry-app .wbss-rate-limiting-details[open] summary { margin-bottom:8px; }
 .botsentry-app .wbss-rate-limiting-actions { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
@@ -691,7 +705,8 @@ select.bs-action-select.wbss-card-action:disabled,select.bs-action-select.wbss-s
 	.botsentry-app .wbss-privacy-settings-form,
 	.botsentry-app .wbss-xmlrpc-hardening-form,
 	.botsentry-app .wbss-headers-hardening-form,
-	.botsentry-app .wbss-file-editor-hardening-form { grid-template-columns:1fr; }
+	.botsentry-app .wbss-file-editor-hardening-form,
+	.botsentry-app .wbss-advanced-proxy-fields { grid-template-columns:1fr; }
 }
 /* Manual Malware Scanner live findings table (v1.2.0). */
 .botsentry-app .wbss-finding-status { display:flex; flex-direction:column; gap:6px; align-items:flex-start; }

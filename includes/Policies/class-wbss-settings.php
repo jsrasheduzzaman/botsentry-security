@@ -5,8 +5,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Wbss_Settings {
 
-	const OPTION_GENERAL = 'wbss_settings_general';
-	const OPTION_PRIVACY = 'wbss_settings_privacy';
+	const OPTION_GENERAL  = 'wbss_settings_general';
+	const OPTION_PRIVACY  = 'wbss_settings_privacy';
+	const OPTION_ADVANCED = 'wbss_settings_advanced';
 
 	public static function get_general_defaults() {
 		return array(
@@ -22,6 +23,23 @@ class Wbss_Settings {
 			'event_retention_hours'    => 24,
 			'aggregate_retention_days' => 30,
 			'ip_storage'               => 'masked',
+		);
+	}
+
+	public static function get_advanced_defaults() {
+		return array(
+			'trusted_proxy_enabled' => false,
+			'trusted_proxy_header'  => 'x_forwarded_for',
+			'trusted_proxies'       => '',
+			'debug_logging'         => false,
+		);
+	}
+
+	public static function get_trusted_proxy_headers() {
+		return array(
+			'x_forwarded_for'  => 'X-Forwarded-For',
+			'cf_connecting_ip' => 'CF-Connecting-IP',
+			'x_real_ip'        => 'X-Real-IP',
 		);
 	}
 
@@ -178,13 +196,181 @@ class Wbss_Settings {
 		return self::get_privacy_settings();
 	}
 
+	public static function get_advanced_settings() {
+		$stored = get_option( self::OPTION_ADVANCED, array() );
+		if ( ! is_array( $stored ) ) {
+			$stored = array();
+		}
+
+		$defaults = self::get_advanced_defaults();
+		$headers  = array_keys( self::get_trusted_proxy_headers() );
+
+		$header = isset( $stored['trusted_proxy_header'] ) && is_string( $stored['trusted_proxy_header'] ) ? $stored['trusted_proxy_header'] : $defaults['trusted_proxy_header'];
+		if ( ! in_array( $header, $headers, true ) ) {
+			$header = $defaults['trusted_proxy_header'];
+		}
+
+		$proxies = isset( $stored['trusted_proxies'] ) && is_string( $stored['trusted_proxies'] ) ? self::sanitize_trusted_proxies( $stored['trusted_proxies'] ) : $defaults['trusted_proxies'];
+
+		return array(
+			'trusted_proxy_enabled' => array_key_exists( 'trusted_proxy_enabled', $stored ) ? ! empty( $stored['trusted_proxy_enabled'] ) : $defaults['trusted_proxy_enabled'],
+			'trusted_proxy_header'  => $header,
+			'trusted_proxies'       => $proxies,
+			'debug_logging'         => array_key_exists( 'debug_logging', $stored ) ? ! empty( $stored['debug_logging'] ) : $defaults['debug_logging'],
+		);
+	}
+
+	public static function sanitize_advanced_settings( $input ) {
+		$input   = is_array( $input ) ? $input : array();
+		$headers = array_keys( self::get_trusted_proxy_headers() );
+
+		$header = isset( $input['trusted_proxy_header'] ) && is_string( $input['trusted_proxy_header'] ) ? sanitize_key( $input['trusted_proxy_header'] ) : 'x_forwarded_for';
+		if ( ! in_array( $header, $headers, true ) ) {
+			$header = 'x_forwarded_for';
+		}
+
+		$raw_proxies = isset( $input['trusted_proxies'] ) && is_string( $input['trusted_proxies'] ) ? $input['trusted_proxies'] : '';
+
+		return array(
+			'trusted_proxy_enabled' => ! empty( $input['trusted_proxy_enabled'] ),
+			'trusted_proxy_header'  => $header,
+			'trusted_proxies'       => self::sanitize_trusted_proxies( $raw_proxies ),
+			'debug_logging'         => ! empty( $input['debug_logging'] ),
+		);
+	}
+
+	public static function sanitize_trusted_proxies( $raw ) {
+		$parts = preg_split( '/[\r\n,]+/', (string) $raw );
+		if ( ! is_array( $parts ) ) {
+			return '';
+		}
+
+		$valid = array();
+		foreach ( $parts as $part ) {
+			$ip = self::normalize_ip( $part );
+			if ( '' !== $ip ) {
+				$valid[] = $ip;
+			}
+			if ( count( $valid ) >= 50 ) {
+				break;
+			}
+		}
+
+		$valid = array_values( array_unique( $valid ) );
+
+		return implode( "\n", $valid );
+	}
+
+	public static function save_advanced_settings( $settings ) {
+		update_option( self::OPTION_ADVANCED, self::sanitize_advanced_settings( $settings ) );
+		return self::get_advanced_settings();
+	}
+
+	public static function reset_advanced() {
+		delete_option( self::OPTION_ADVANCED );
+		return self::get_advanced_settings();
+	}
+
 	public static function reset_all() {
 		self::reset_general();
 		self::reset_privacy();
+		self::reset_advanced();
 
 		return array(
-			'general' => self::get_general_settings(),
-			'privacy' => self::get_privacy_settings(),
+			'general'  => self::get_general_settings(),
+			'privacy'  => self::get_privacy_settings(),
+			'advanced' => self::get_advanced_settings(),
 		);
+	}
+
+	public static function normalize_ip( $value ) {
+		if ( ! is_string( $value ) ) {
+			return '';
+		}
+
+		$ip = trim( sanitize_text_field( $value ) );
+		$ip = strtok( $ip, '%' );
+		$ip = strtolower( (string) $ip );
+
+		if ( '' === $ip || ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+			return '';
+		}
+
+		if ( filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ) {
+			$binary = @inet_pton( $ip );
+			if ( false !== $binary ) {
+				$ip = inet_ntop( $binary );
+			}
+		}
+
+		return is_string( $ip ) ? $ip : '';
+	}
+
+	public static function resolve_client_ip() {
+		$remote_addr = isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] )
+			? self::normalize_ip( wp_unslash( $_SERVER['REMOTE_ADDR'] ) )
+			: '';
+
+		if ( '' === $remote_addr ) {
+			return '';
+		}
+
+		$advanced = self::get_advanced_settings();
+		if ( empty( $advanced['trusted_proxy_enabled'] ) || '' === $advanced['trusted_proxies'] ) {
+			return $remote_addr;
+		}
+
+		$trusted_list = explode( "\n", $advanced['trusted_proxies'] );
+		if ( ! in_array( $remote_addr, $trusted_list, true ) ) {
+			return $remote_addr;
+		}
+
+		$header_map = array(
+			'x_forwarded_for'  => 'HTTP_X_FORWARDED_FOR',
+			'cf_connecting_ip' => 'HTTP_CF_CONNECTING_IP',
+			'x_real_ip'        => 'HTTP_X_REAL_IP',
+		);
+		$server_key = isset( $header_map[ $advanced['trusted_proxy_header'] ] ) ? $header_map[ $advanced['trusted_proxy_header'] ] : 'HTTP_X_FORWARDED_FOR';
+
+		if ( empty( $_SERVER[ $server_key ] ) || ! is_string( $_SERVER[ $server_key ] ) ) {
+			return $remote_addr;
+		}
+
+		$raw_header = sanitize_text_field( wp_unslash( $_SERVER[ $server_key ] ) );
+		$candidates = array_reverse( explode( ',', $raw_header ) );
+
+		foreach ( $candidates as $candidate ) {
+			$ip = self::normalize_ip( $candidate );
+			if ( '' !== $ip && ! in_array( $ip, $trusted_list, true ) ) {
+				return $ip;
+			}
+		}
+
+		return $remote_addr;
+	}
+
+	public static function debug_log( $event, $context = array() ) {
+		$advanced = self::get_advanced_settings();
+		if ( empty( $advanced['debug_logging'] ) ) {
+			return;
+		}
+
+		$sensitive = array( 'password', 'pass', 'token', 'cookie', 'authorization', 'secret', 'nonce', 'key', 'auth' );
+		$clean     = array();
+		if ( is_array( $context ) ) {
+			foreach ( $context as $k => $v ) {
+				$lower = strtolower( (string) $k );
+				$redact = false;
+				foreach ( $sensitive as $needle ) {
+					if ( false !== strpos( $lower, $needle ) ) {
+						$redact = true;
+						break;
+					}
+				}
+				$clean[ sanitize_key( (string) $k ) ] = $redact ? '[redacted]' : ( is_scalar( $v ) ? sanitize_text_field( (string) $v ) : '[array]' );
+			}
+		}
+
+		error_log( '[BotSentry Debug] ' . sanitize_text_field( (string) $event ) . ' ' . wp_json_encode( $clean ) );
 	}
 }
