@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Webfydev BotSentry Security
- * Description: A beginner-friendly anti-bot and WordPress security dashboard. The dashboard is an interactive UI demo; AI Crawler Rules, Search Engine Rules, Custom User-Agent Rules, Traffic Control and WordPress Hardening are live and enforce saved policies.
+ * Description: A beginner-friendly anti-bot and WordPress security dashboard. The dashboard is an interactive UI demo; AI Crawler Rules, Search Engine Rules, Custom User-Agent Rules, Traffic Control, WordPress Hardening and the Manual Malware Scanner are live and enforce saved policies.
  * Version:     1.2.0
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -46,6 +46,8 @@ require_once BOTSENTRY_PLUGIN_DIR . 'includes/Request/class-wbss-xmlrpc-controls
 require_once BOTSENTRY_PLUGIN_DIR . 'includes/Request/class-wbss-security-headers.php';
 require_once BOTSENTRY_PLUGIN_DIR . 'includes/Request/class-wbss-file-editor-control.php';
 require_once BOTSENTRY_PLUGIN_DIR . 'includes/Admin/class-wbss-hardening-admin.php';
+require_once BOTSENTRY_PLUGIN_DIR . 'includes/Scanner/class-wbss-malware-scanner.php';
+require_once BOTSENTRY_PLUGIN_DIR . 'includes/Admin/class-wbss-malware-scanner-admin.php';
 
 function botsentry_register_admin_menu() {
 	add_menu_page(
@@ -92,6 +94,7 @@ function botsentry_render_admin_page() {
 	$wbss_robots_txt_admin        = new Wbss_Robots_Txt_Admin();
 	$wbss_traffic_control_admin   = new Wbss_Traffic_Control_Admin();
 	$wbss_hardening_admin         = new Wbss_Hardening_Admin();
+	$wbss_malware_scanner_admin  = new Wbss_Malware_Scanner_Admin();
 	?>
 	<div class="wrap botsentry-wp-wrap">
 		<?php $wbss_ai_crawler_admin->render_notices(); ?>
@@ -117,6 +120,7 @@ function botsentry_render_admin_page() {
 		<template id="wbss-hardening-xmlrpc-template"><?php echo $wbss_hardening_admin->render_xmlrpc_fragment(); ?></template>
 		<template id="wbss-hardening-headers-template"><?php echo $wbss_hardening_admin->render_headers_fragment(); ?></template>
 		<template id="wbss-hardening-file-editor-template"><?php echo $wbss_hardening_admin->render_file_editor_fragment(); ?></template>
+		<template id="wbss-malware-scanner-template"><?php echo $wbss_malware_scanner_admin->render_fragment(); ?></template>
 	</div>
 	<?php
 }
@@ -148,4 +152,9 @@ Wbss_Xmlrpc_Controls::init();
 Wbss_Security_Headers::init();
 Wbss_File_Editor_Control::init();
 
+$wbss_malware_scanner_admin = new Wbss_Malware_Scanner_Admin();
+$wbss_malware_scanner_admin->init();
+Wbss_Malware_Scanner::init();
+
 register_activation_hook( __FILE__, array( 'Wbss_Rate_Limiting_Counter_Store', 'ensure_table' ) );
+register_activation_hook( __FILE__, array( 'Wbss_Malware_Scanner', 'ensure_table' ) );

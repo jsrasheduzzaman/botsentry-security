@@ -373,7 +373,7 @@
 					checkItem('Search Engine Rules', 'Full Free interface preview', 'done') +
 					checkItem('Firewall & Login Security', 'Basic protection and 2FA preview', 'demo') +
 					checkItem('Traffic Control & IPs', 'Rate-limit and IP management live', 'done') +
-					checkItem('Malware Scanner', 'Manual non-destructive scan preview', 'demo') +
+					checkItem('Malware Scanner', 'Manual non-destructive scan is live', 'done') +
 					'<button type="button" class="bs-outline-button bs-full-button" data-view="activity">View activity log</button>' +
 				'</section>' +
 			'</div>' +
@@ -604,15 +604,10 @@
 		return '<div id="bs-ip-management-live"></div>';
 	}
 	function malwareView() {
-		return '<div class="bs-panel bs-scanner-panel"><div class="bs-scanner-top"><div class="bs-scanner-icon">' + icon('dashicons-search') + '</div><div><div class="bs-inline-title"><h2>Manual Malware Scanner ' + soonTag() + '</h2>' + statusBadge('Demo') + '</div><p>Preview the planned non-destructive scanner experience. No files are accessed or scanned in this demo.</p></div></div>' +
-			'<div class="bs-scan-summary"><div><span>Last scan</span><strong>Demo sample · Today</strong></div><div><span>Files checked</span><strong>2,486</strong></div><div><span>Findings</span><strong>3 sample</strong></div></div>' +
-			'<div class="bs-scan-actions"><button type="button" class="button button-primary bs-wp-button" data-demo-action="scan">' + icon('dashicons-search') + ' Preview scan action</button><span>Live scanning will be manual, batched and non-destructive in Free.</span></div></div>' +
-			'<div class="bs-panel bs-panel-spaced">' + sectionTitle('Example scan findings (Soon)', 'Illustrative results only. These are not detections from your website.') +
-			'<div class="bs-table-wrap"><table class="bs-table"><thead><tr><th>FINDING</th><th>FILE PATH</th><th>SEVERITY</th><th>STATUS</th></tr></thead><tbody>' +
-			'<tr><td><strong>Unusual PHP pattern</strong><small>Example heuristic finding</small></td><td><code>/wp-content/uploads/sample.php</code></td><td>' + statusBadge('Needs attention') + '</td><td>Review</td></tr>' +
-			'<tr><td><strong>Core file checksum mismatch</strong><small>Example integrity finding</small></td><td><code>/wp-includes/sample.php</code></td><td>' + statusBadge('Needs attention') + '</td><td>Review</td></tr>' +
-			'<tr><td><strong>Suspicious script fragment</strong><small>Example heuristic finding</small></td><td><code>/wp-content/themes/demo/app.js</code></td><td>' + statusBadge('Monitor') + '</td><td>Unreviewed</td></tr>' +
-			'</tbody></table></div><div class="bs-info-note">' + icon('dashicons-lock') + '<span>Free scanner policy: findings only. It will never automatically delete, modify or quarantine files. Heuristic matches must be labelled as potentially suspicious.</span></div></div>';
+		// The live scanner fragment is rendered by PHP into
+		// #wbss-malware-scanner-template and cloned into this holder
+		// by window.wbssMountMalwareScanner() when this view opens.
+		return '<div id="bs-malware-scanner-live"></div>';
 	}
 
 	function upgradePromo() {
@@ -779,7 +774,7 @@
 		if (state.view === 'firewall') main.innerHTML = pageHeader('PROTECTION', 'Firewall', 'Review the baseline application-layer firewall included in Free.') + firewallView();
 		if (state.view === 'login') main.innerHTML = loginSecurityView();
 		if (state.view === 'traffic') main.innerHTML = trafficControlView();
-		if (state.view === 'malware') main.innerHTML = pageHeader('PROTECTION', 'Malware Scanner', 'Review the planned manual, non-destructive malware scanning experience.') + malwareView();
+		if (state.view === 'malware') main.innerHTML = pageHeader('PROTECTION', 'Malware Scanner', 'Run a manual, batched, non-destructive scan of core files and wp-content PHP files.') + malwareView();
 		if (state.view === 'hardening') main.innerHTML = hardeningView();
 		if (state.view === 'activity') main.innerHTML = activityView();
 		if (state.view === 'settings') main.innerHTML = settingsView();
@@ -801,6 +796,9 @@
 		}
 		if (state.view === 'hardening' && window.wbssMountHardening) {
 			window.wbssMountHardening();
+		}
+		if (state.view === 'malware' && window.wbssMountMalwareScanner) {
+			window.wbssMountMalwareScanner();
 		}
 		renderToast();
 	}

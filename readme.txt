@@ -7,7 +7,7 @@ Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-An interactive user-interface demo for a beginner-friendly WordPress anti-bot and security plugin, plus four live Free modules — AI Crawler Rules, Search Engine Rules, Custom User-Agent Rules and Crawler policy & robots.txt (BotSentry > Crawler Management) — with provider/rule Allow / Monitor / Block policies, active 403 enforcement for blocked crawlers, and robots.txt directives generated from the live policy catalogues. Other planned modules are marked (Soon) and require development and testing.
+An interactive user-interface demo for a beginner-friendly WordPress anti-bot and security plugin, plus live Free modules — AI Crawler Rules, Search Engine Rules, Custom User-Agent Rules and Crawler policy & robots.txt (BotSentry > Crawler Management) with provider/rule Allow / Monitor / Block policies, active 403 enforcement for blocked crawlers, and robots.txt directives generated from the live policy catalogues; Traffic Control, WordPress Hardening and the Manual Malware Scanner are also live. Other planned modules are marked (Soon) and require development and testing.
 
 == IMPORTANT: DEMO ONLY ==
 
@@ -19,7 +19,7 @@ It does NOT (AI Crawler Rules excepted, see below):
 * Enforce firewall or rate-limit rules.
 * Modify robots.txt from the demo dashboard screens (the live robots.txt integration module below writes directives only when its master switch is enabled).
 * Verify crawler identities.
-* Scan files for malware.
+* Scan files for malware automatically (the Manual Malware Scanner is live but strictly manual and report-only — see below).
 * Quarantine, repair, or delete files.
 * Store settings, logs, or activity data from the demo dashboard screens (AI Crawler Rules stores its own policy options).
 * Generate TOTP secrets, QR codes, or recovery codes.
@@ -77,6 +77,19 @@ BotSentry > Crawler Management > robots.txt (also reachable from Settings > Craw
 * Safety interlocks: the block is suppressed entirely when Site Visibility is set to discourage search engines (`blog_public = 0`); the admin screen warns when a physical robots.txt file exists in the WordPress root (which would bypass the filter) or when another plugin owns robots.txt output.
 * Live preview box shows the exact merged output before saving; save, preview and reset-to-safe-defaults all run through nonce- and `manage_options`-checked admin-ajax handlers with full sanitization and output escaping.
 
+== Manual Malware Scanner (live) ==
+BotSentry > Malware Scanner is a working Free module:
+
+* Strictly manual and report-only. Starting a scan never executes, modifies, quarantines or deletes a scanned file.
+* Batched, resumable progress: 40 files per AJAX batch, capped at 3,000 files per scan. Progress persists in options, so an interrupted session resumes safely; stale state (30-minute expiry) is detected and the client restarts once automatically.
+* Scope: WordPress core (wp-admin, wp-includes), wp-content PHP files (themes, plugins, mu-plugins, uploads) and root-level PHP files. Files over 1 MB are skipped for content checks.
+* Core integrity: MD5 comparison against the official WordPress checksum API when reachable (transient-cached 12h). The scan degrades gracefully to signature and location checks when the API is unavailable and reports `core_check: unavailable`.
+* Signature heuristics flag potentially suspicious PHP patterns — eval() with base64_decode, gzinflate() obfuscation, assert() with superglobal request data, str_rot13() obfuscation — always labelled "potentially suspicious", never "confirmed malware".
+* Location check: executable PHP-style files (php, phtml, php5, phar) inside wp-content/uploads are always reported.
+* Findings persist in `{prefix}wbss_scan_findings`, deduplicated by file path + title; rescans refresh the existing row instead of duplicating. Each finding can be Rescanned, Reviewed or Ignored, and ignoring requires a mandatory reason (validated client- and server-side).
+* All actions run behind nonce- and `manage_options`-checked admin-ajax; the findings table is cleaned up on uninstall.
+* This is a basic scanner. Scheduled scans, deeper analysis, quarantine and remediation are Pro features.
+
 == Description ==
 
 The demo Overview includes responsive trend charts, crawler breakdowns and an estimated bandwidth-saved report using sample data. Crawler policies use provider cards with accessible switches and bulk-selection controls. No real security enforcement is active in this demo.
@@ -105,12 +118,13 @@ All values are sample/demo values. Buttons and controls demonstrate the intended
 
 == Development roadmap ==
 
-The dashboard previews are the first milestone. AI Crawler Rules, Search Engine Rules, Custom User-Agent Rules and the Crawler policy & robots.txt integration are live; other features marked (Soon) are planned but not implemented yet. Real functionality will be implemented incrementally, including login security (TOTP 2FA and custom login URL), WordPress hardening and request-protection modules. Each module must have automated tests, compatibility checks, safe defaults, and a recovery path before being enabled for production use.
+The dashboard previews are the first milestone. AI Crawler Rules, Search Engine Rules, Custom User-Agent Rules, the Crawler policy & robots.txt integration, Traffic Control, WordPress Hardening and the Manual Malware Scanner are live; other features marked (Soon) are planned but not implemented yet. Real functionality will be implemented incrementally, including login security (TOTP 2FA and custom login URL) and request-protection modules. Each module must have automated tests, compatibility checks, safe defaults, and a recovery path before being enabled for production use.
 
 == Changelog ==
 
 = 1.2.0 =
 * WordPress Hardening is live: three opt-in, reversible controls under BotSentry > WordPress Hardening. XML-RPC & Pingbacks can remove the authenticated publishing method families (wp.*, metaWeblog.*, mt.*, blogger.*, mux.*, timyx.*) and block pingback methods plus outbound pings; the xmlrpc.php endpoint itself is never disabled. Basic Security Headers adds X-Content-Type-Options, Referrer-Policy and X-Frame-Options only when they are not already sent by the host, CDN or another plugin (HSTS/CSP intentionally not offered). The Plugin & Theme File Editor control defines DISALLOW_FILE_EDIT at runtime and respects a constant already set in wp-config.php without modifying it. All controls are off by default, saved via nonce- and capability-checked AJAX without page reloads, and removed on uninstall.
+* Manual Malware Scanner is live: BotSentry > Malware Scanner runs a manual, batched (40 files per request, capped at 3,000 files per scan), non-destructive scan of WordPress core (wp-admin, wp-includes), wp-content PHP files (themes, plugins, mu-plugins, uploads) and root-level PHP files. Core integrity is checked against the official WordPress checksum API when reachable (transient-cached 12h; the scan degrades gracefully to signature and location checks when the API is unavailable). Signature heuristics flag potentially suspicious PHP patterns (eval/base64 and gzinflate obfuscation, assert() with request data, str_rot13 obfuscation) and executable PHP-style files inside uploads. Findings are report-only — files are never executed, modified, quarantined or deleted — deduplicated per file+title, and each finding can be Rescanned, Reviewed or Ignored with a mandatory reason. Scan progress persists in options, so an interrupted or expired session resumes safely; all actions are behind nonce- and capability-checked AJAX and cleaned up on uninstall.
 
 = 1.1.0 =
 * Crawler policy & robots.txt is live: a robots.txt integration layer generated from the existing AI-Crawler, Search-Engine and Custom-UA policy catalogues. Master switch off by default; when enabled, the WordPress `robots_txt` filter appends a clearly delimited `# BEGIN BotSentry … # END BotSentry` block containing Disallow/Allow directives for providers explicitly set to Block (and Allow directives only when the "include Allow directives" switch is on). Protected core crawlers (Googlebot, Bingbot, DuckDuckBot, Slurp, Yahoo Slurp) can never be Disallowed; agents already present in WordPress/other-filter robots.txt output are skipped; the block is suppressed when Site Visibility discourages search engines (`blog_public = 0`). Live at BotSentry > Crawler Management > robots.txt and Settings > Crawler, with preview, save and reset actions behind nonce- and capability-checked AJAX handlers.

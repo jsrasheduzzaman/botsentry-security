@@ -655,3 +655,12 @@ select.bs-action-select.wbss-card-action:disabled,select.bs-action-select.wbss-s
 	.botsentry-app .wbss-rate-limiting-form .bs-custom-rule-form,
 	.botsentry-app .wbss-ip-rule-form .bs-custom-rule-form { grid-template-columns:1fr; }
 }
+/* Manual Malware Scanner live findings table (v1.2.0). */
+.botsentry-app .wbss-finding-status { display:flex; flex-direction:column; gap:6px; align-items:flex-start; }
+.botsentry-app #wbss-scan-findings-body td small { display:block; color:#8d99aa; font-size:9px; font-weight:400; margin-top:2px; overflow-wrap:anywhere; }
+.botsentry-app .wbss-finding-actions { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.botsentry-app .wbss-finding-reason { display:flex; gap:6px; flex-wrap:wrap; align-items:center; width:100%; margin-top:2px; }
+.botsentry-app .wbss-finding-reason[hidden] { display:none; }
+.botsentry-app .wbss-finding-reason input[type="text"] { flex:1 1 120px; min-width:120px; min-height:26px; border:1px solid #dfe5ed; border-radius:5px; padding:0 8px; font-size:9px; color:#5e6c80; }
+.botsentry-app #wbss-scan-findings-body .wbss-scan-empty-row td { text-align:center; color:#8d99aa; padding:14px 9px; }
+.botsentry-app #wbss-scan-findings-body code { white-space:normal; overflow-wrap:anywhere; }
