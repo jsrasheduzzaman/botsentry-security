@@ -128,11 +128,11 @@
 				'<div class="bs-brand">' +
 					'<span class="bs-brand-mark">' + icon('dashicons-shield-alt') + '</span>' +
 					'<span><strong>BotSentry</strong><small>SECURITY</small></span>' +
-					'<span class="bs-version">v1.2.0</span>' +
+					'<span class="bs-version">v1.3.0</span>' +
 				'</div>' +
 				'<div class="bs-topbar-right"><span class="bs-demo-pill">' + icon('dashicons-visibility') + ' DEMO MODE</span><span class="bs-admin-label">Free Edition Preview</span></div>' +
 			'</div>' +
-			'<div class="bs-demo-warning" role="note">' + icon('dashicons-info-outline') + '<div><strong>Demo dashboard — most modules are previews.</strong><span>AI Crawler Rules, Search Engine Rules, Custom User-Agent Rules, robots.txt, Traffic Control and WordPress Hardening are live and save real settings. Other dashboard metrics and activity use sample data; “Soon” labels mark features that are planned but not yet available.</span></div></div>' +
+			'<div class="bs-demo-warning" role="note">' + icon('dashicons-info-outline') + '<div><strong>Demo dashboard — most modules are previews.</strong><span>AI Crawler Rules, Search Engine Rules, Custom User-Agent Rules, robots.txt, Traffic Control, WordPress Hardening and the General & Privacy settings are live and save real options. Other dashboard metrics and activity use sample data; “Soon” labels mark features that are planned but not yet available.</span></div></div>' +
 			'<div class="bs-layout">' +
 				'<aside class="bs-sidebar" aria-label="BotSentry navigation">' +
 					'<div class="bs-nav-group"><div class="bs-nav-label">WORKSPACE</div>' +
@@ -693,9 +693,9 @@
 
 	function settingsView() {
 		var tabs = [['general', 'General'], ['privacy', 'Privacy & Logs'], ['crawler', 'Crawler & robots.txt'], ['advanced', 'Advanced'], ['tools', 'Tools']];
-		var tabMarkup = tabs.map(function (tab) { return '<button type="button" class="bs-settings-tab ' + (state.settingsTab === tab[0] ? 'is-active' : '') + '" data-settings-tab="' + tab[0] + '">' + tab[1] + (tab[0] === 'crawler' ? '' : ' ' + soonTag()) + '</button>'; }).join('');
+		var tabMarkup = tabs.map(function (tab) { return '<button type="button" class="bs-settings-tab ' + (state.settingsTab === tab[0] ? 'is-active' : '') + '" data-settings-tab="' + tab[0] + '">' + tab[1] + (tab[0] === 'general' || tab[0] === 'privacy' || tab[0] === 'crawler' ? '' : ' ' + soonTag()) + '</button>'; }).join('');
 		var content = state.settingsTab === 'general' ? generalSettings() : state.settingsTab === 'privacy' ? privacySettings() : state.settingsTab === 'crawler' ? crawlerSettings() : state.settingsTab === 'advanced' ? advancedSettings() : toolsSettings();
-		return pageHeader('SETTINGS', 'Settings', 'Configure how the live plugin will behave. Demo controls do not save changes.') +
+		return pageHeader('SETTINGS', 'Settings', 'Configure how BotSentry behaves. General and Privacy & Logs save live; other sections are previews.') +
 			'<div class="bs-settings-layout"><nav class="bs-settings-nav" aria-label="Settings sections">' + tabMarkup + '</nav><div class="bs-settings-content">' + content + '</div></div>';
 	}
 
@@ -708,20 +708,19 @@
 	}
 
 	function generalSettings() {
-		return '<div class="bs-panel"><div class="bs-panel-heading"><div><h2>General settings</h2><p>Basic plugin behaviour and default protection preferences.</p></div>' + statusBadge('Demo') + '</div>' +
-			settingRow('Enable BotSentry protection', 'Master switch for request protection in the live version.', demoSwitch('master', true)) +
-			settingRow('Default protection mode', 'Choose how uncertain activity should be handled.', '<select class="bs-inline-select"><option>Recommended</option><option>Monitor only</option><option>Strict</option></select>') +
-			settingRow('Show admin notices', 'Display important protection and compatibility messages.', demoSwitch('notices', true)) +
-			'<div class="bs-settings-actions"><button type="button" class="button button-primary bs-wp-button" data-demo-action="save">Save changes preview</button><button type="button" class="bs-outline-button" data-demo-action="reset">Restore safe defaults preview</button></div></div>';
+		// The live, persisted General settings form is printed by PHP
+		// inside #wbss-settings-general-template on this dashboard
+		// screen and cloned into this exact position by
+		// window.wbssMountSettings (wbss-settings.js).
+		return '<div id="bs-settings-general-live"></div>';
 	}
 
 	function privacySettings() {
-		return '<div class="bs-panel"><div class="bs-panel-heading"><div><h2>Privacy & Logs</h2><p>Choose what security activity information the live plugin may retain.</p></div>' + statusBadge('Demo') + '</div>' +
-			settingRow('Enable security event logging', 'Store security events for review in the Activity screen.', demoSwitch('logging', true)) +
-			settingRow('Detailed event retention', 'Free edition target: 24-hour detailed event history.', '<strong>24 hours</strong>') +
-			settingRow('Aggregate dashboard statistics', 'Privacy-conscious aggregate counters may be retained separately.', '<strong>Up to 30 days</strong>') +
-			settingRow('IP storage preference', 'Choose a privacy-conscious storage approach.', '<select class="bs-inline-select"><option>Masked IP</option><option>Full IP (admin only)</option><option>Privacy-preserving hash</option></select>') +
-			'<div class="bs-settings-actions"><button type="button" class="button button-primary bs-wp-button" data-demo-action="save">Save preferences preview</button><button type="button" class="bs-outline-button" data-demo-action="clear-logs">Clear logs preview</button></div></div>';
+		// The live, persisted Privacy & Logs form is printed by PHP
+		// inside #wbss-settings-privacy-template on this dashboard
+		// screen and cloned into this exact position by
+		// window.wbssMountSettings (wbss-settings.js).
+		return '<div id="bs-settings-privacy-live"></div>';
 	}
 
 	function crawlerSettings() {
@@ -797,6 +796,9 @@
 		if (state.view === 'hardening' && window.wbssMountHardening) {
 			window.wbssMountHardening();
 		}
+		if (state.view === 'settings' && window.wbssMountSettings) {
+			window.wbssMountSettings();
+		}
 		if (state.view === 'malware' && window.wbssMountMalwareScanner) {
 			window.wbssMountMalwareScanner();
 		}
@@ -815,7 +817,6 @@
 		var messages = {
 			'pro': 'Opening the BotSentry Pro add-on overview.',
 			'purchase-pro': 'Demo only: Pro checkout and license purchase are not configured yet. The purchase button will connect to the official checkout when the add-on is released.',
-			'save': 'Demo only: changes are not saved. Settings persistence will be implemented later.',
 			'scan': 'Demo only: no files were accessed or scanned. The real scanner will be implemented separately.',
 			'export': 'Demo only: no real activity data is available to export.',
 			'export-bandwidth': 'Demo only: bandwidth values are illustrative estimates. Report export will be implemented with analytics.',
@@ -823,7 +824,6 @@
 			'import-settings': 'Demo only: settings import is not active yet.',
 			'compat': 'Demo only: compatibility checks are not running yet.',
 			'reset': 'Demo only: no settings were changed or reset.',
-			'clear-logs': 'Demo only: no logs are stored.',
 			'robots': 'Demo only: the live robots.txt file was not changed.',
 			'proxy': 'Demo only: trusted proxy settings are not active.',
 			'docs': 'Developer documentation will be added with the implementation milestones.',

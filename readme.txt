@@ -3,11 +3,11 @@ Contributors: botsentry
 Tags: security, bot protection, firewall, crawler, malware scanner
 Requires at least: 6.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-An interactive user-interface demo for a beginner-friendly WordPress anti-bot and security plugin, plus live Free modules — AI Crawler Rules, Search Engine Rules, Custom User-Agent Rules and Crawler policy & robots.txt (BotSentry > Crawler Management) with provider/rule Allow / Monitor / Block policies, active 403 enforcement for blocked crawlers, and robots.txt directives generated from the live policy catalogues; Traffic Control, WordPress Hardening and the Manual Malware Scanner are also live. Other planned modules are marked (Soon) and require development and testing.
+An interactive user-interface demo for a beginner-friendly WordPress anti-bot and security plugin, plus live Free modules — AI Crawler Rules, Search Engine Rules, Custom User-Agent Rules and Crawler policy & robots.txt (BotSentry > Crawler Management) with provider/rule Allow / Monitor / Block policies, active 403 enforcement for blocked crawlers, and robots.txt directives generated from the live policy catalogues; Traffic Control, WordPress Hardening, the Manual Malware Scanner and the General & Privacy settings are also live. Other planned modules are marked (Soon) and require development and testing.
 
 == IMPORTANT: DEMO ONLY ==
 
@@ -21,7 +21,7 @@ It does NOT (AI Crawler Rules excepted, see below):
 * Verify crawler identities.
 * Scan files for malware automatically (the Manual Malware Scanner is live but strictly manual and report-only — see below).
 * Quarantine, repair, or delete files.
-* Store settings, logs, or activity data from the demo dashboard screens (AI Crawler Rules stores its own policy options).
+* Store settings, logs, or activity data from the demo dashboard screens (each live module stores its own options; the General & Privacy settings screen persists to the options table).
 * Generate TOTP secrets, QR codes, or recovery codes.
 * Change the site's login URL or enforce two-factor authentication.
 * Read or revoke real WordPress login sessions.
@@ -104,10 +104,10 @@ The demo previews the planned Free edition experience:
 * Traffic Control screen with Rate Limiting and IP Management sub-navigation.
 * Manual Malware Scanner screen.
 * Activity log with illustrative events.
-* Settings with vertical sub-navigation for General, Privacy & Logs, Crawler & robots.txt, Advanced and Tools.
+* Settings with vertical sub-navigation for General, Privacy & Logs, Crawler & robots.txt, Advanced and Tools (General and Privacy & Logs are live and persisted).
 * Upgrade to Pro centre with Pro benefits, Free vs Pro comparison and a Purchase Pro (Soon) preview.
 
-All values are sample/demo values. Buttons and controls demonstrate the intended interaction and do not save or enforce settings.
+All values are sample/demo values. Buttons and controls demonstrate the intended interaction and do not save or enforce settings, except the live General and Privacy & Logs sections, which are saved, validated and persisted (enforcement arrives in a later roadmap step).
 
 == Installation ==
 
@@ -118,9 +118,12 @@ All values are sample/demo values. Buttons and controls demonstrate the intended
 
 == Development roadmap ==
 
-The dashboard previews are the first milestone. AI Crawler Rules, Search Engine Rules, Custom User-Agent Rules, the Crawler policy & robots.txt integration, Traffic Control, WordPress Hardening and the Manual Malware Scanner are live; other features marked (Soon) are planned but not implemented yet. Real functionality will be implemented incrementally, including login security (TOTP 2FA and custom login URL) and request-protection modules. Each module must have automated tests, compatibility checks, safe defaults, and a recovery path before being enabled for production use.
+The dashboard previews are the first milestone. AI Crawler Rules, Search Engine Rules, Custom User-Agent Rules, the Crawler policy & robots.txt integration, Traffic Control, WordPress Hardening, the Manual Malware Scanner and the General & Privacy settings persistence are live; other features marked (Soon) are planned but not implemented yet. Real functionality will be implemented incrementally, including login security (TOTP 2FA and custom login URL) and request-protection modules. Each module must have automated tests, compatibility checks, safe defaults, and a recovery path before being enabled for production use.
 
 == Changelog ==
+
+= 1.3.0 =
+* Settings persistence is live: BotSentry > Settings > General and Privacy & Logs now save real options (`wbss_settings_general`, `wbss_settings_privacy`) through nonce- and `manage_options`-checked admin-ajax handlers, with sanitized and validated input, live verification badges, save and restore-defaults actions, and cleanup on uninstall. Values are stored and validated but not yet enforced by request-handling code — enforcement arrives with the later security roadmap steps.
 
 = 1.2.0 =
 * WordPress Hardening is live: three opt-in, reversible controls under BotSentry > WordPress Hardening. XML-RPC & Pingbacks can remove the authenticated publishing method families (wp.*, metaWeblog.*, mt.*, blogger.*, mux.*, timyx.*) and block pingback methods plus outbound pings; the xmlrpc.php endpoint itself is never disabled. Basic Security Headers adds X-Content-Type-Options, Referrer-Policy and X-Frame-Options only when they are not already sent by the host, CDN or another plugin (HSTS/CSP intentionally not offered). The Plugin & Theme File Editor control defines DISALLOW_FILE_EDIT at runtime and respects a constant already set in wp-config.php without modifying it. All controls are off by default, saved via nonce- and capability-checked AJAX without page reloads, and removed on uninstall.
