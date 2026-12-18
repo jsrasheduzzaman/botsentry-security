@@ -73,14 +73,14 @@ function botsentry_enqueue_admin_assets( $hook_suffix ) {
 		'botsentry-admin',
 		BOTSENTRY_PLUGIN_URL . 'assets/css/admin.css',
 		array(),
-		BOTSENTRY_VERSION
+		BOTSENTRY_VERSION . '.' . filemtime( BOTSENTRY_PLUGIN_DIR . 'assets/css/admin.css' )
 	);
 
 	wp_enqueue_script(
 		'botsentry-admin',
 		BOTSENTRY_PLUGIN_URL . 'assets/js/admin.js',
 		array(),
-		BOTSENTRY_VERSION,
+		BOTSENTRY_VERSION . '.' . filemtime( BOTSENTRY_PLUGIN_DIR . 'assets/js/admin.js' ),
 		true
 	);
 }

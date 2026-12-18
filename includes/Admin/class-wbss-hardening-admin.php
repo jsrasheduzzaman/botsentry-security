@@ -57,7 +57,7 @@ class Wbss_Hardening_Admin {
 
 			wp_send_json_success(
 				array(
-					'message'    => __( 'XML-RPC hardening saved.', 'webfydev-botsentry-security' ),
+					'message'    => __( 'Saved', 'webfydev-botsentry-security' ),
 					'settings'   => $saved,
 					'badge_html' => $this->render_xmlrpc_badge( $saved ),
 				)
@@ -76,7 +76,7 @@ class Wbss_Hardening_Admin {
 
 			wp_send_json_success(
 				array(
-					'message'       => __( 'Security header settings saved.', 'webfydev-botsentry-security' ),
+					'message'       => __( 'Saved', 'webfydev-botsentry-security' ),
 					'settings'      => $saved,
 					'badge_html'    => $this->render_headers_badge( $saved ),
 					'detected_html' => $this->render_headers_detection_note( $detected ),
@@ -103,9 +103,7 @@ class Wbss_Hardening_Admin {
 
 			wp_send_json_success(
 				array(
-					'message'    => empty( $saved['enabled'] )
-						? __( 'Plugin & theme file editor re-enabled.', 'webfydev-botsentry-security' )
-						: __( 'Plugin & theme file editor disabled.', 'webfydev-botsentry-security' ),
+					'message'    => __( 'Saved', 'webfydev-botsentry-security' ),
 					'settings'   => $saved,
 					'badge_html' => $this->render_file_editor_badge(),
 				)
@@ -145,7 +143,7 @@ class Wbss_Hardening_Admin {
 
 			<form id="wbss-hardening-xmlrpc-form" class="wbss-hardening-form">
 				<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( self::NONCE_ACTION ) ); ?>">
-				<div class="bs-custom-rule-form">
+				<div class="wbss-xmlrpc-hardening-form">
 					<label>
 						<span><?php esc_html_e( 'Restrict authenticated XML-RPC methods', 'webfydev-botsentry-security' ); ?></span>
 						<select name="restrict_methods">
@@ -162,7 +160,7 @@ class Wbss_Hardening_Admin {
 					</label>
 					<div class="wbss-rate-limiting-actions">
 						<button type="submit" class="button button-primary bs-wp-button" id="wbss-hardening-xmlrpc-submit">
-							<span class="dashicons dashicons-save" aria-hidden="true"></span>
+							<span class="dashicons dashicons-saved" aria-hidden="true"></span>
 							<?php esc_html_e( 'Save XML-RPC controls', 'webfydev-botsentry-security' ); ?>
 						</button>
 						<span class="wbss-save-status" role="status" aria-live="polite"></span>
@@ -203,7 +201,7 @@ class Wbss_Hardening_Admin {
 
 			<form id="wbss-hardening-headers-form" class="wbss-hardening-form">
 				<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( self::NONCE_ACTION ) ); ?>">
-				<div class="bs-custom-rule-form">
+				<div class="wbss-headers-hardening-form">
 					<label>
 						<span><?php esc_html_e( 'X-Content-Type-Options: nosniff', 'webfydev-botsentry-security' ); ?></span>
 						<select name="nosniff">
@@ -229,7 +227,7 @@ class Wbss_Hardening_Admin {
 					</label>
 					<div class="wbss-rate-limiting-actions">
 						<button type="submit" class="button button-primary bs-wp-button" id="wbss-hardening-headers-submit">
-							<span class="dashicons dashicons-save" aria-hidden="true"></span>
+							<span class="dashicons dashicons-saved" aria-hidden="true"></span>
 							<?php esc_html_e( 'Save security headers', 'webfydev-botsentry-security' ); ?>
 						</button>
 						<span class="wbss-save-status" role="status" aria-live="polite"></span>
@@ -272,7 +270,7 @@ class Wbss_Hardening_Admin {
 
 				<form id="wbss-hardening-file-editor-form" class="wbss-hardening-form">
 					<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( self::NONCE_ACTION ) ); ?>">
-					<div class="bs-custom-rule-form">
+					<div class="wbss-file-editor-hardening-form">
 						<label>
 							<span><?php esc_html_e( 'Built-in file editor', 'webfydev-botsentry-security' ); ?></span>
 							<select name="enabled">
@@ -282,7 +280,7 @@ class Wbss_Hardening_Admin {
 						</label>
 						<div class="wbss-rate-limiting-actions">
 							<button type="submit" class="button button-primary bs-wp-button" id="wbss-hardening-file-editor-submit">
-								<span class="dashicons dashicons-save" aria-hidden="true"></span>
+								<span class="dashicons dashicons-saved" aria-hidden="true"></span>
 								<?php esc_html_e( 'Save file editor control', 'webfydev-botsentry-security' ); ?>
 							</button>
 							<span class="wbss-save-status" role="status" aria-live="polite"></span>
@@ -395,9 +393,9 @@ class Wbss_Hardening_Admin {
 	private function get_strings() {
 		return array(
 			'saving'          => __( 'Saving…', 'webfydev-botsentry-security' ),
-			'savedXmlrpc'     => __( 'XML-RPC hardening saved.', 'webfydev-botsentry-security' ),
-			'savedHeaders'    => __( 'Security header settings saved.', 'webfydev-botsentry-security' ),
-			'savedFileEditor' => __( 'File editor control saved.', 'webfydev-botsentry-security' ),
+			'savedXmlrpc'     => __( 'Saved', 'webfydev-botsentry-security' ),
+			'savedHeaders'    => __( 'Saved', 'webfydev-botsentry-security' ),
+			'savedFileEditor' => __( 'Saved', 'webfydev-botsentry-security' ),
 			'requestFailed'   => __( 'The request failed. Please try again.', 'webfydev-botsentry-security' ),
 			'invalidResponse' => __( 'The server returned an invalid response. Reload the page and try again.', 'webfydev-botsentry-security' ),
 		);

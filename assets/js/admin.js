@@ -387,8 +387,8 @@
 
 	function moduleLayout(tabs, current, dataName, ariaLabel, content) {
 		var tabMarkup = tabs.map(function (tab) {
-			var isLiveCrawlerTab = dataName === 'crawler-tab' && (tab[0] === 'ai' || tab[0] === 'search' || tab[0] === 'robots');
-			return '<button type="button" class="bs-settings-tab ' + (current === tab[0] ? 'is-active' : '') + '" data-' + dataName + '="' + tab[0] + '">' + tab[1] + (isLiveCrawlerTab ? '' : ' ' + soonTag()) + '</button>';
+			var isLiveTab = dataName === 'crawler-tab' || dataName === 'traffic-tab' || dataName === 'hardening-tab';
+			return '<button type="button" class="bs-settings-tab ' + (current === tab[0] ? 'is-active' : '') + '" data-' + dataName + '="' + tab[0] + '">' + tab[1] + (isLiveTab ? '' : ' ' + soonTag()) + '</button>';
 		}).join('');
 		return '<div class="bs-settings-layout bs-module-layout"><nav class="bs-settings-nav" aria-label="' + escapeHtml(ariaLabel) + '">' + tabMarkup + '</nav><div class="bs-settings-content">' + content + '</div></div>';
 	}

@@ -158,7 +158,7 @@ class Wbss_Settings_Admin {
 
 <form id="wbss-settings-general-form" class="wbss-hardening-form">
 <input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( self::NONCE_ACTION ) ); ?>">
-<div class="bs-custom-rule-form">
+<div class="wbss-general-settings-form">
 <label>
 <span><?php esc_html_e( 'Enable BotSentry protection', 'webfydev-botsentry-security' ); ?></span>
 <select name="enabled">
@@ -183,7 +183,7 @@ class Wbss_Settings_Admin {
 </label>
 <div class="wbss-rate-limiting-actions">
 <button type="submit" class="button button-primary bs-wp-button" id="wbss-settings-general-submit">
-<span class="dashicons dashicons-save" aria-hidden="true"></span>
+<span class="dashicons dashicons-saved" aria-hidden="true"></span>
 <?php esc_html_e( 'Save general settings', 'webfydev-botsentry-security' ); ?>
 </button>
 <button type="button" class="bs-outline-button" data-wbss-reset-settings="general">
@@ -225,7 +225,7 @@ class Wbss_Settings_Admin {
 
 <form id="wbss-settings-privacy-form" class="wbss-hardening-form">
 <input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( self::NONCE_ACTION ) ); ?>">
-<div class="bs-custom-rule-form">
+<div class="wbss-privacy-settings-form">
 <label>
 <span><?php esc_html_e( 'Enable security event logging', 'webfydev-botsentry-security' ); ?></span>
 <select name="logging_enabled">
@@ -259,7 +259,7 @@ class Wbss_Settings_Admin {
 </label>
 <div class="wbss-rate-limiting-actions">
 <button type="submit" class="button button-primary bs-wp-button" id="wbss-settings-privacy-submit">
-<span class="dashicons dashicons-save" aria-hidden="true"></span>
+<span class="dashicons dashicons-saved" aria-hidden="true"></span>
 <?php esc_html_e( 'Save privacy preferences', 'webfydev-botsentry-security' ); ?>
 </button>
 <button type="button" class="bs-outline-button" data-wbss-reset-settings="privacy">

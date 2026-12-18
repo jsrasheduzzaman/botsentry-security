@@ -60,7 +60,7 @@ class Wbss_Traffic_Control_Admin {
 
 		wp_send_json_success(
 			array(
-				'message'     => __( 'Rate limiting settings saved.', 'webfydev-botsentry-security' ),
+				'message'     => __( 'Saved', 'webfydev-botsentry-security' ),
 				'settings'    => $saved,
 				'status_html' => $this->render_rate_limiting_status( $saved ),
 				'badge_html'  => $this->render_rate_limiting_badge( $saved ),
@@ -167,7 +167,7 @@ class Wbss_Traffic_Control_Admin {
 
 			<form id="wbss-rate-limiting-form" class="wbss-rate-limiting-form">
 				<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( self::NONCE_ACTION ) ); ?>">
-				<div class="bs-custom-rule-form">
+				<div class="wbss-rate-limiting-fields">
 					<label>
 						<span><?php esc_html_e( 'Status', 'webfydev-botsentry-security' ); ?></span>
 						<select name="wbss_rate_limiting_settings[enabled]">
@@ -192,7 +192,7 @@ class Wbss_Traffic_Control_Admin {
 					</label>
 					<details class="wbss-rate-limiting-details" id="wbss-rate-limiting-details" <?php echo 'custom' === $settings['preset'] ? '' : 'hidden'; ?>>
 						<summary><?php esc_html_e( 'Advanced limits', 'webfydev-botsentry-security' ); ?></summary>
-						<div class="bs-custom-rule-form">
+						<div class="wbss-rate-limiting-custom-fields">
 							<label>
 								<span><?php esc_html_e( 'Window (seconds)', 'webfydev-botsentry-security' ); ?></span>
 								<input type="number" name="wbss_rate_limiting_settings[window_seconds]" id="wbss-rate-limiting-window" min="10" max="3600" step="1" value="<?php echo esc_attr( (string) $settings['window_seconds'] ); ?>">
@@ -205,7 +205,7 @@ class Wbss_Traffic_Control_Admin {
 					</details>
 					<div class="wbss-rate-limiting-actions">
 						<button type="submit" class="button button-primary bs-wp-button" id="wbss-rate-limiting-submit">
-							<span class="dashicons dashicons-save" aria-hidden="true"></span>
+							<span class="dashicons dashicons-saved" aria-hidden="true"></span>
 							<?php esc_html_e( 'Save rate limiting', 'webfydev-botsentry-security' ); ?>
 						</button>
 						<span class="wbss-save-status" id="wbss-rate-limiting-save-status" role="status" aria-live="polite"></span>
@@ -245,7 +245,7 @@ class Wbss_Traffic_Control_Admin {
 
 			<form id="wbss-ip-rule-form" class="wbss-ip-rule-form">
 				<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( self::NONCE_ACTION ) ); ?>">
-				<div class="bs-custom-rule-form">
+				<div class="wbss-ip-management-form">
 					<label>
 						<span><?php esc_html_e( 'IP address', 'webfydev-botsentry-security' ); ?></span>
 						<input type="text" name="ip" id="wbss-ip-address" maxlength="45" required placeholder="<?php esc_attr_e( '203.0.113.10 or 2001:db8::1', 'webfydev-botsentry-security' ); ?>">
@@ -395,7 +395,7 @@ class Wbss_Traffic_Control_Admin {
 		return array(
 			'saving'           => __( 'Saving…', 'webfydev-botsentry-security' ),
 			'deleting'         => __( 'Removing…', 'webfydev-botsentry-security' ),
-			'saved'            => __( 'Rate limiting settings saved.', 'webfydev-botsentry-security' ),
+			'saved'            => __( 'Saved', 'webfydev-botsentry-security' ),
 			'added'            => __( 'IP rule added.', 'webfydev-botsentry-security' ),
 			'removed'          => __( 'IP rule removed.', 'webfydev-botsentry-security' ),
 			'requestFailed'    => __( 'The request failed. Please try again.', 'webfydev-botsentry-security' ),
