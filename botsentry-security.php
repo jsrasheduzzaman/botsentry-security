@@ -126,6 +126,7 @@ function botsentry_render_admin_page() {
 		<template id="wbss-settings-general-template"><?php echo $wbss_settings_admin->render_general_fragment(); ?></template>
 		<template id="wbss-settings-privacy-template"><?php echo $wbss_settings_admin->render_privacy_fragment(); ?></template>
 		<template id="wbss-settings-advanced-template"><?php echo $wbss_settings_admin->render_advanced_fragment(); ?></template>
+		<template id="wbss-settings-tools-template"><?php echo $wbss_settings_admin->render_tools_fragment(); ?></template>
 		<template id="wbss-malware-scanner-template"><?php echo $wbss_malware_scanner_admin->render_fragment(); ?></template>
 	</div>
 	<?php

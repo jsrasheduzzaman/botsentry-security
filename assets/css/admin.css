@@ -666,6 +666,12 @@ select.bs-action-select.wbss-card-action:disabled,select.bs-action-select.wbss-s
 .botsentry-app .wbss-advanced-proxy-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); align-items:end; gap:9px; }
 .botsentry-app .wbss-advanced-proxy-list { grid-column:1 / -1; }
 .botsentry-app .wbss-advanced-actions { padding-top:12px; border-top:1px solid #eff2f6; }
+.botsentry-app .wbss-compat-list { display:flex; flex-direction:column; gap:8px; }
+.botsentry-app .wbss-compat-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:6px 0; border-top:1px solid #eff2f6; }
+.botsentry-app .wbss-compat-row:first-child { border-top:0; padding-top:0; }
+.botsentry-app .wbss-compat-row:last-child { padding-bottom:0; }
+.botsentry-app .wbss-compat-row strong { display:block; color:#4b5a70; font-size:10px; }
+.botsentry-app .wbss-compat-row small { display:block; color:#8a95a5; font-size:9px; margin-top:2px; }
 .botsentry-app .wbss-advanced-hooks-list { font-size:10px; color:#53637a; }
 .botsentry-app .wbss-advanced-hooks-list p { margin:0 0 6px; }
 .botsentry-app .wbss-advanced-hooks-list ul { margin:0; padding-left:16px; }

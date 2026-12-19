@@ -693,9 +693,9 @@
 
 	function settingsView() {
 		var tabs = [['general', 'General'], ['privacy', 'Privacy & Logs'], ['crawler', 'Crawler & robots.txt'], ['advanced', 'Advanced'], ['tools', 'Tools']];
-		var tabMarkup = tabs.map(function (tab) { return '<button type="button" class="bs-settings-tab ' + (state.settingsTab === tab[0] ? 'is-active' : '') + '" data-settings-tab="' + tab[0] + '">' + tab[1] + (tab[0] === 'general' || tab[0] === 'privacy' || tab[0] === 'crawler' || tab[0] === 'advanced' ? '' : ' ' + soonTag()) + '</button>'; }).join('');
+		var tabMarkup = tabs.map(function (tab) { return '<button type="button" class="bs-settings-tab ' + (state.settingsTab === tab[0] ? 'is-active' : '') + '" data-settings-tab="' + tab[0] + '">' + tab[1] + '</button>'; }).join('');
 		var content = state.settingsTab === 'general' ? generalSettings() : state.settingsTab === 'privacy' ? privacySettings() : state.settingsTab === 'crawler' ? crawlerSettings() : state.settingsTab === 'advanced' ? advancedSettings() : toolsSettings();
-		return pageHeader('SETTINGS', 'Settings', 'Configure how BotSentry behaves. General, Privacy & Logs, Crawler & robots.txt and Advanced save live; Tools is a preview.') +
+		return pageHeader('SETTINGS', 'Settings', 'Configure how BotSentry behaves and manage backups, checks and defaults.') +
 			'<div class="bs-settings-layout"><nav class="bs-settings-nav" aria-label="Settings sections">' + tabMarkup + '</nav><div class="bs-settings-content">' + content + '</div></div>';
 	}
 
@@ -732,13 +732,7 @@
 	}
 
 	function toolsSettings() {
-		return '<div class="bs-panel"><div class="bs-panel-heading"><div><h2>Tools</h2><p>Utilities for maintaining and troubleshooting BotSentry.</p></div>' + statusBadge('Demo') + '</div>' +
-			'<div class="bs-tool-list">' +
-			toolItem('Export settings', 'Download a validated settings backup in the live version.', 'Export preview', 'export-settings') +
-			toolItem('Import settings', 'Import a schema-validated BotSentry configuration.', 'Choose file preview', 'import-settings') +
-			toolItem('Compatibility check', 'Review common WordPress, cache, SEO and ecommerce integration points.', 'Run check preview', 'compat') +
-			toolItem('Restore safe defaults', 'Reset plugin preferences after an explicit confirmation.', 'Restore preview', 'reset') +
-			'</div></div>';
+		return '<div id="bs-settings-tools-live"></div>';
 	}
 
 	function toolItem(title, description, button, action) {
